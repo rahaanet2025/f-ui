@@ -1,0 +1,12 @@
+# Sources F-UI is assembled from (scripts/assemble.sh)
+SUI_REPO=https://github.com/alireza0/s-ui.git
+SUI_COMMIT=44a3f5934e96ff342d5a6cebdb86a618be2d5a6f
+FRONTEND_REPO=https://github.com/alireza0/s-ui-frontend.git
+FRONTEND_COMMIT=9ea19cdf28bfffc5665536cee7b117d9687c9c7e
+HSB_REPO=https://github.com/hiddify/hiddify-sing-box.git
+HSB_COMMIT=5b036076048b07112ed03c681ef3a65e6fceb281
+COTTEN_REPO=https://github.com/WhiteDNS/CottenDNS.git
+COTTEN_COMMIT=ac8e86ed83a5006ab320468daaebe759d9574da6
+# Inter, the panel's Latin typeface (SIL OFL 1.1), from the Fontsource package
+INTER_URL=https://registry.npmjs.org/@fontsource-variable/inter/-/inter-5.3.1.tgz
+INTER_SHA256=4dd25405e92ba54d85757ab625583db6ceedecb32ea3a7acf5638a170a08934e
