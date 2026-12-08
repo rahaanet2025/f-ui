@@ -63,6 +63,10 @@ func (s *SubHandler) fuiBaseURL(c *gin.Context, subId string) string {
 // plain links a Happ routing profile when the link asks for one.
 func (s *SubHandler) fuiHeaders(c *gin.Context, subId string, format string) {
 	c.Writer.Header().Set("Profile-Web-Page-Url", s.fuiBaseURL(c, subId))
+	// Without ?format the same link is the page for a browser.
+	if _, isFormat := c.GetQuery("format"); !isFormat {
+		c.Writer.Header().Add("Vary", "Accept")
+	}
 	mode, ok := fuiIranVariant(c.GetQuery("iran"))
 	if !ok || format == "json" || format == "clash" {
 		return
@@ -98,11 +102,8 @@ func (s *SubHandler) fuiServePage(c *gin.Context, subId string, format string, i
 	if isFormat && format != "page" {
 		return false
 	}
-	if !isFormat {
-		c.Writer.Header().Add("Vary", "Accept")
-		if !fuiIsBrowser(c.Request) {
-			return false
-		}
+	if !isFormat && !fuiIsBrowser(c.Request) {
+		return false
 	}
 	client := &model.Client{}
 	if err := database.GetDB().Model(model.Client{}).Where("name = ?", subId).First(client).Error; err != nil {
@@ -117,6 +118,7 @@ func (s *SubHandler) fuiServePage(c *gin.Context, subId string, format string, i
 		if err = fuiPageTemplate.Execute(&buf, page); err == nil {
 			h := c.Writer.Header()
 			h.Set("Cache-Control", "no-store")
+			h.Set("Vary", "User-Agent, Accept")
 			h.Set("X-Robots-Tag", "noindex, nofollow")
 			h.Set("Referrer-Policy", "no-referrer")
 			h.Set("X-Content-Type-Options", "nosniff")

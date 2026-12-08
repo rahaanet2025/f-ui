@@ -103,7 +103,8 @@ func TestFuiIranRulesInCore(t *testing.T) {
 		}
 	}
 	// The Iran rules come after sniffing and before the operator's own rules.
-	if strings.Index(route, "fui-geosite-ir") > strings.Index(route, "x.example") || strings.Index(route, "fui-geosite-ir") < strings.Index(route, "hijack-dns") {
+	first := strings.Index(route, `"rule_set":["fui-geosite-ir"`)
+	if first < 0 || first > strings.Index(route, "x.example") || first < strings.Index(route, "hijack-dns") {
 		t.Errorf("Iran rules in the wrong place: %s", route)
 	}
 	fuiIranTestBox(t, cfg)
