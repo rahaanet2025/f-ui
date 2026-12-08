@@ -1,0 +1,548 @@
+--- a/app/app.go
++++ b/app/app.go
+@@ -5,2 +5,3 @@
+ 
++	"github.com/alireza0/s-ui/cmd/migration"
+ 	"github.com/alireza0/s-ui/config"
+@@ -36,2 +37,9 @@
+ 
++	// F-UI: bring the database up to date on every start, not only when an
++	// installer remembers to run "sui migrate". A database copied in from
++	// S-UI otherwise lacks what F-UI's protocols need.
++	if err := migration.MigrateDb(); err != nil {
++		return err
++	}
++
+ 	err := database.InitDB(config.GetDBPath())
+--- a/build-tags.sh
++++ b/build-tags.sh
+@@ -31,2 +31,4 @@
+         docker)      echo "${BASE_TAGS},${NAIVE_TAGS},with_purego" ;;
++        # F-UI release: static, pure-Go DNS and user lookups, no naive outbound
++        fui)         echo "${BASE_TAGS},${LINKNAME_TAGS},netgo,osusergo" ;;
+         *)
+@@ -41,3 +43,3 @@
+     case "$1" in
+-        test|dev|release|windows) echo "-w -s -checklinkname=0" ;;
++        test|dev|release|windows|fui) echo "-w -s -checklinkname=0" ;;
+         docker)                   echo "-w -s" ;;
+--- a/cmd/migration/main.go
++++ b/cmd/migration/main.go
+@@ -54,3 +54,6 @@
+ 		fmt.Println("Database is up to date, no need to migrate")
+-		return nil
++		// F-UI's own additions, which an S-UI database of this version lacks.
++		tx.Rollback()
++		committed = true
++		return fuiMigrate()
+ 	}
+@@ -123,3 +126,3 @@
+ 	fmt.Println("Migration done!")
+-	return nil
++	return fuiMigrate()
+ }
+--- a/core/register.go
++++ b/core/register.go
+@@ -4,6 +4,9 @@
+ 	suiAnytls "github.com/alireza0/s-ui/core/protocol/anytls"
++	fuiDnsTunnel "github.com/alireza0/s-ui/core/protocol/dnstunnel"
+ 	suiHysteria "github.com/alireza0/s-ui/core/protocol/hysteria"
+ 	suiHysteria2 "github.com/alireza0/s-ui/core/protocol/hysteria2"
++	fuiMieru "github.com/alireza0/s-ui/core/protocol/mieru"
+ 	suiShadowsocks "github.com/alireza0/s-ui/core/protocol/shadowsocks"
+ 	suiSnell "github.com/alireza0/s-ui/core/protocol/snell"
++	fuiSudoku "github.com/alireza0/s-ui/core/protocol/sudoku"
+ 	suiTrojan "github.com/alireza0/s-ui/core/protocol/trojan"
+@@ -86,2 +89,8 @@
+ 
++	// F-UI
++	fuiMieru.RegisterInbound(registry)
++	fuiSudoku.RegisterInbound(registry)
++	fuiDnsTunnel.RegisterCottenDNS(registry)
++	fuiDnsTunnel.RegisterSoar(registry)
++
+ 	return registry
+--- a/core/register_test.go
++++ b/core/register_test.go
+@@ -29,2 +29,4 @@
+ 		C.TypeSnell, C.TypeCloudflared,
++		// F-UI
++		"mieru", "sudoku", "cottendns", "soar",
+ 	)
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -22,8 +22,9 @@
+ 
+ const loading:Ref = inject('loading')?? ref(false)
+ 
+-// Change page title
+-document.title = "F-UI " + document.location.hostname
++// The page title is the panel's name only: the server's address would show
++// in every tab, bookmark and shared screenshot.
++document.title = "F-UI"
+ </script>
+ 
+ <style>
+--- a/frontend/src/layouts/default/AppBar.vue
++++ b/frontend/src/layouts/default/AppBar.vue
+@@ -1,3 +1,7 @@
+ <template>
+-  <v-app-bar :elevation="5">
++  <v-app-bar
++    class="fui-toolbar"
++    flat
++    density="comfortable"
++  >
+     <v-icon
+@@ -8,9 +12,4 @@
+     />
+-    <span
+-      v-else
+-      style="width: 24px"
+-    />
+     <v-app-bar-title
+       :text="$t(<string>route.name)"
+-      class="align-center text-center "
+     />
+@@ -41,18 +40,2 @@
+     </v-chip>
+-    <v-btn
+-      v-tooltip="$t('donate')"
+-      :aria-label="$t('donate')"
+-      icon
+-      variant="text"
+-      href="https://donate.alireza0.dev"
+-      target="_blank"
+-      rel="noopener"
+-      class="donate-btn"
+-    >
+-      <v-icon
+-        icon="mdi-heart"
+-        color="red"
+-        size="1.5em"
+-      />
+-    </v-btn>
+     <v-menu>
+@@ -98,2 +81,15 @@
+         </v-list-item>
++        <v-divider class="my-1" />
++        <div class="d-flex ga-2 px-4 py-2">
++          <button
++            v-for="(pair, name) in accents"
++            :key="name"
++            v-tooltip="name"
++            :aria-label="name"
++            class="fui-swatch"
++            :class="{ on: accent === name }"
++            :style="{ background: pair[theme.global.current.value.dark ? 1 : 0] }"
++            @click.stop="setAccent(name)"
++          />
++        </div>
+       </v-list>
+@@ -104,3 +100,3 @@
+ <script lang="ts" setup>
+-import { useLocale } from 'vuetify'
++import { useLocale, useTheme } from 'vuetify'
+ import { useRoute } from 'vue-router'
+@@ -109,3 +105,4 @@
+ import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+-import { computed } from 'vue'
++import { computed, ref } from 'vue'
++import { accents, savedAccent } from '@/plugins/vuetify'
+ import Data from '@/store/modules/data'
+@@ -116,2 +113,11 @@
+ const route = useRoute()
++const theme = useTheme()
++const accent = ref(savedAccent())
++const setAccent = (name: string) => {
++  accent.value = name
++  try { localStorage.setItem('fui-accent', name) } catch { /* private mode */ }
++  const [light, dark] = accents[name]
++  theme.themes.value.light.colors.primary = light
++  theme.themes.value.dark.colors.primary = dark
++}
+ const { locale: i18nLocale } = useI18n()
+@@ -130 +136,13 @@
+ </script>
++
++<style>
++.fui-swatch {
++  width: 18px;
++  height: 18px;
++  border-radius: 50%;
++  border: 2px solid transparent;
++  outline: 1px solid rgba(var(--v-border-color), .2);
++  cursor: pointer;
++}
++.fui-swatch.on { border-color: rgb(var(--v-theme-surface)); outline: 2px solid currentColor; }
++</style>
+--- a/frontend/src/layouts/default/Default.vue
++++ b/frontend/src/layouts/default/Default.vue
+@@ -42,12 +42 @@
+ </script>
+-
+-<style>
+-.v-card-subtitle {
+-  text-align: center;
+-  border-bottom: 1px solid gray;
+-  min-height: 20px;
+-}
+-.v-switch.v-input {
+-  padding-inline-start: .6rem;
+-}
+-</style>
+\ No newline at end of file
+--- a/frontend/src/layouts/modals/Inbound.vue
++++ b/frontend/src/layouts/modals/Inbound.vue
+@@ -136,2 +136,15 @@
+               />
++              <Mieru
++                v-if="inbound.type == inTypes.Mieru"
++                :data="inbound"
++              />
++              <Sudoku
++                v-if="inbound.type == inTypes.Sudoku"
++                :data="inbound"
++              />
++              <DnsTunnel
++                v-if="inbound.type == inTypes.CottenDNS || inbound.type == inTypes.Soar"
++                :key="inbound.type"
++                :data="inbound"
++              />
+               <Transport
+@@ -262,2 +275,5 @@
+ import OutJsonVue from '@/components/OutJson.vue'
++import Mieru from '@/components/protocols/Mieru.vue'
++import Sudoku from '@/components/protocols/Sudoku.vue'
++import DnsTunnel from '@/components/protocols/DnsTunnel.vue'
+ import Data from '@/store/modules/data'
+@@ -268,3 +284,4 @@
+     Users, Hysteria, ShadowTls, TProxy, Multiplex, Tuic, Tun,
+-    AnyTls, Transport, AddrVue, OutJsonVue, Dial, Snell, Cloudflared
++    AnyTls, Transport, AddrVue, OutJsonVue, Dial, Snell, Cloudflared,
++    Mieru, Sudoku, DnsTunnel,
+   },
+@@ -284,3 +301,3 @@
+       inTypes: InTypes,
+-      inboundWithUsers: ['mixed', 'socks', 'http', 'shadowsocks', 'vmess', 'trojan', 'naive', 'hysteria', 'shadowtls', 'tuic', 'hysteria2', 'vless', 'anytls', 'snell'],
++      inboundWithUsers: ['mixed', 'socks', 'http', 'shadowsocks', 'vmess', 'trojan', 'naive', 'hysteria', 'shadowtls', 'tuic', 'hysteria2', 'vless', 'anytls', 'snell', 'mieru', 'sudoku', 'cottendns', 'soar'],
+       initUsers: {
+@@ -304,2 +321,6 @@
+         InTypes.Snell,
++        InTypes.Mieru,
++        InTypes.Sudoku,
++        InTypes.CottenDNS,
++        InTypes.Soar,
+       ],
+@@ -326,2 +347,3 @@
+       NoListen: [InTypes.Tun, InTypes.Cloudflared],
++      DnsTunnels: [InTypes.CottenDNS, InTypes.Soar],
+     }
+@@ -334,2 +356,6 @@
+       if (this.OnlyTLS.includes(this.inbound.type) && this.inbound.tls_id == 0) return false
++      const fui = this.inbound as { type: string, key?: string, domains?: string[], domain?: string, private_key?: string }
++      if (fui.type == InTypes.Sudoku && !fui.key) return false
++      if (fui.type == InTypes.CottenDNS && ((fui.key ?? '').length < 32 || !(fui.domains ?? []).length)) return false
++      if (fui.type == InTypes.Soar && (!fui.domain || !fui.private_key)) return false
+       return true
+@@ -391,2 +417,6 @@
+       if (!this.inbound.listen_port) this.inbound.listen_port = RandomUtil.randomIntRange(10000, 60000)
++      // Port 53 belongs to the DNS tunnels; leaving one for another type gets a fresh port.
++      if (this.inbound.listen_port == 53 && !this.DnsTunnels.includes(this.inbound.type)) {
++        this.inbound.listen_port = RandomUtil.randomIntRange(10000, 60000)
++      }
+       const noListen = this.NoListen.includes(this.inbound.type)
+@@ -401,2 +431,7 @@
+         : { id: this.inbound.id, tag: tag, listen: this.inbound.listen?? "::", listen_port: this.inbound.listen_port }
++      // DNS tunnels answer on port 53 for the zone delegated to this server.
++      if (this.DnsTunnels.includes(this.inbound.type)) {
++        if (this.$props.id == 0) prevConfig.tag = this.inbound.type + "-53"
++        if ('listen_port' in prevConfig) prevConfig.listen_port = 53
++      }
+       this.inbound = createInbound(this.inbound.type, prevConfig)
+--- a/frontend/src/plugins/randomUtil.ts
++++ b/frontend/src/plugins/randomUtil.ts
+@@ -58,2 +58,14 @@
+   },
++  // n hexadecimal characters from the system's CSPRNG.
++  randomHex(n: number): string {
++    const array = new Uint8Array(Math.ceil(n / 2))
++    window.crypto.getRandomValues(array)
++    return Array.from(array, b => byteToHex[b]).join('').slice(0, n)
++  },
++  // n random bytes, base64 (standard alphabet, padded).
++  randomBase64Bytes(n: number): string {
++    const array = new Uint8Array(n)
++    window.crypto.getRandomValues(array)
++    return btoa(String.fromCharCode(...array))
++  },
+   randomShadowsocksPassword(n: number): string {
+--- a/frontend/src/store/modules/data.ts
++++ b/frontend/src/store/modules/data.ts
+@@ -72,2 +72,4 @@
+     update: <UpdateInfo | null>null,
++    // F-UI: the running version, shown in the sidebar
++    version: '',
+     updateVisible: false,
+@@ -104,2 +106,3 @@
+       const msg = await HttpUtils.get<UpdateInfo>('api/checkUpdate')
++      if (msg.success && msg.obj?.current) this.version = msg.obj.current
+       if (msg.success && msg.obj?.hasUpdate) this.update = msg.obj
+--- a/frontend/src/types/clients.ts
++++ b/frontend/src/types/clients.ts
+@@ -107,2 +107,5 @@
+         break
++      case "mieru":
++        configs[k].password = RandomUtil.randomSeq(16)
++        break
+       case "tuic":
+@@ -188,2 +191,6 @@
+     },
++    mieru: {
++      username: user,
++      password: RandomUtil.randomSeq(16),
++    },
+   }
+--- a/frontend/src/types/inbounds.ts
++++ b/frontend/src/types/inbounds.ts
+@@ -28,2 +28,7 @@
+   Cloudflared: 'cloudflared',
++  // F-UI
++  Mieru: 'mieru',
++  Sudoku: 'sudoku',
++  CottenDNS: 'cottendns',
++  Soar: 'soar',
+ }
+@@ -210,2 +215,42 @@
+ }
++// F-UI protocols
++export interface MieruUser {
++  username: string
++  password: string
++}
++export interface Mieru extends InboundBasics {
++  protocol?: 'TCP' | 'UDP'
++  port_range?: string
++  multiplexing?: '' | 'LOW' | 'MIDDLE' | 'HIGH'
++  users?: MieruUser[]
++}
++export interface Sudoku extends InboundBasics {
++  key: string
++  aead_method?: 'chacha20-poly1305' | 'aes-128-gcm' | 'none'
++  table_type?: string
++  padding_min?: number
++  padding_max?: number
++  enable_pure_downlink?: boolean
++  custom_table?: string
++  disable_http_mask?: boolean
++  http_mask_mode?: 'legacy' | 'stream' | 'poll' | 'ws' | 'auto'
++  path_root?: string
++  fallback?: string
++}
++export interface DnsTunnelBasics extends InboundBasics {
++  allow_ports?: string
++  allow_private?: boolean
++  max_sessions?: number
++  fallback?: string
++  resolvers?: string
++}
++export interface CottenDNS extends DnsTunnelBasics {
++  domains: string[]
++  key: string
++}
++export interface Soar extends DnsTunnelBasics {
++  domain: string
++  private_key: string
++  country?: string
++}
+ export type Redirect = InboundBasics
+@@ -236,2 +281,6 @@
+   cloudflared: Cloudflared
++  mieru: Mieru
++  sudoku: Sudoku
++  cottendns: CottenDNS
++  soar: Soar
+ }
+@@ -263,2 +312,6 @@
+   cloudflared: <Cloudflared>{ type: InTypes.Cloudflared, token: '', protocol: 'auto' },
++  mieru: <Mieru>{ type: InTypes.Mieru, protocol: 'TCP' },
++  sudoku: <Sudoku>{ type: InTypes.Sudoku, key: '', aead_method: 'chacha20-poly1305', table_type: 'prefer_ascii' },
++  cottendns: <CottenDNS>{ type: InTypes.CottenDNS, domains: <string[]>[], key: '', listen_port: 53, resolvers: 'auto' },
++  soar: <Soar>{ type: InTypes.Soar, domain: '', private_key: '', listen_port: 53, resolvers: 'auto', country: 'ir' },
+ }
+@@ -269,4 +322,14 @@
+ // inbound that cannot start.
+-function generateSecrets(inbound: { type: InType, psk?: string, version?: number, password?: string }) {
++function generateSecrets(inbound: { type: InType, psk?: string, version?: number, password?: string, key?: string, private_key?: string }) {
+   switch (inbound.type) {
++    case InTypes.Sudoku:
++      if (!inbound.key) inbound.key = RandomUtil.randomSeq(32)
++      break
++    case InTypes.CottenDNS:
++      // CottenDNS needs at least 32 characters; MasterDnsVPN keys are 32 hex.
++      if (!inbound.key) inbound.key = RandomUtil.randomHex(32)
++      break
++    case InTypes.Soar:
++      if (!inbound.private_key) inbound.private_key = RandomUtil.randomBase64Bytes(32)
++      break
+     case InTypes.Snell:
+--- a/frontend/src/views/Login.vue
++++ b/frontend/src/views/Login.vue
+@@ -16,7 +16,7 @@
+           <v-card-title class="headline">
+             {{ $t('login.title') }}
+           </v-card-title>
+-          <v-card-text>
++          <v-card-text class="pt-3">
+             <v-form
+               ref="form"
+               @submit.prevent="login"
+@@ -47,9 +47,9 @@
+             <v-select
+               v-model="$i18n.locale"
+               density="compact"
+-              class="mt-2"
++              class="mt-4"
+               hide-details
+-              variant="solo"
++              variant="outlined"
+               :items="languages"
+               @update:model-value="changeLocale"
+             >
+@@ -59,6 +59,7 @@
+                     <v-btn
+                       :aria-label="$t('a11y.theme')"
+                       icon
++                      density="comfortable"
+                       v-bind="props"
+                     >
+                       <v-icon>mdi-theme-light-dark</v-icon>
+--- a/go.mod
++++ b/go.mod
+@@ -5,2 +5,6 @@
+ require (
++	cottendns-go v0.0.0-00010101000000-000000000000
++	github.com/enfein/mieru/v3 v3.38.2
++	github.com/getlantern/soar v0.2.4
++	github.com/gobwas/ws v1.4.0
+ 	github.com/anytls/sing-anytls v0.0.13
+@@ -226 +230,4 @@
+ )
++
++// F-UI: CottenDNS's module path is not fetchable, so it is vendored.
++replace cottendns-go => ./third_party/cottendns
+--- a/service/inbounds.go
++++ b/service/inbounds.go
+@@ -79,3 +79,3 @@
+ 		}
+-		if s.hasUser(inbound.Type) &&
++		if s.isAttachable(inbound.Type) &&
+ 			!(inbound.Type == "shadowtls" && shadowtls_version < 3) &&
+@@ -265,3 +265,3 @@
+ 	switch inboundType {
+-	case "mixed", "socks", "http", "shadowsocks", "vmess", "trojan", "naive", "hysteria", "shadowtls", "tuic", "hysteria2", "vless", "anytls", "snell":
++	case "mixed", "socks", "http", "shadowsocks", "vmess", "trojan", "naive", "hysteria", "shadowtls", "tuic", "hysteria2", "vless", "anytls", "snell", "mieru":
+ 		return true
+@@ -271,2 +271,14 @@
+ 
++// isAttachable reports whether clients can be put on an inbound. F-UI's
++// Sudoku and DNS tunnels have one secret for everyone and no user list in the
++// core, but clients are still attached to them so their subscriptions carry
++// the inbound.
++func (s *InboundService) isAttachable(inboundType string) bool {
++	switch inboundType {
++	case "sudoku", "cottendns", "soar":
++		return true
++	}
++	return s.hasUser(inboundType)
++}
++
+ func (s *InboundService) fetchUsers(db *gorm.DB, inboundType string, condition string, args []any, inbound map[string]interface{}) ([]json.RawMessage, error) {
+@@ -287,4 +299,5 @@
+ 		fmt.Sprintf(`SELECT json_extract(CAST(clients.config AS TEXT), "$.%s")
+-		FROM clients WHERE enable = true AND %s`,
+-			inboundType, condition), args...).Scan(&users).Error
++		FROM clients WHERE enable = true AND %s
++		AND json_extract(CAST(clients.config AS TEXT), "$.%s") IS NOT NULL`,
++			inboundType, condition, inboundType), args...).Scan(&users).Error
+ 	if err != nil {
+@@ -403,2 +416,7 @@
+ 	for _, inbound := range inbounds {
++		// F-UI: an inbound with no user list in the core has nothing to
++		// update when its clients change, and must not be restarted for it.
++		if !s.hasUser(inbound.Type) {
++			continue
++		}
+ 		inboundConfig, err := inbound.MarshalJSON()
+--- a/service/server.go
++++ b/service/server.go
+@@ -3,2 +3,3 @@
+ import (
++	"crypto/ed25519"
+ 	"crypto/rand"
+@@ -22,2 +23,3 @@
+ 	"github.com/alireza0/s-ui/logger"
++	"github.com/alireza0/s-ui/util"
+ 
+@@ -250,2 +252,15 @@
+ 		return s.generateOpenVPNStaticKey()
++	// F-UI: a Soar key is a base64 Ed25519 seed; clients pin the public key.
++	case "soar":
++		_, priv, err := ed25519.GenerateKey(rand.Reader)
++		if err != nil {
++			return []string{"Failed to generate Soar key: ", err.Error()}
++		}
++		seed := base64.StdEncoding.EncodeToString(priv.Seed())
++		return []string{seed, util.SoarPublicKey(seed)}
++	case "soar-public":
++		if pub := util.SoarPublicKey(options); pub != "" {
++			return []string{pub}
++		}
++		return []string{"Invalid Soar private key"}
+ 	}
+--- a/sub/clashService.go
++++ b/sub/clashService.go
+@@ -124,2 +124,8 @@
+ 		}
++		// F-UI: Clash has no DNS-tunnel outbounds, and its Sudoku and mieru
++		// fields differ from sing-box's; those reach clients by link or JSON.
++		switch t {
++		case "mieru", "sudoku", "masterdns", "soar", "cottendns":
++			continue
++		}
+ 		// Clash has no hysteria realm, and without it there is no address to
+--- a/sub/jsonService.go
++++ b/sub/jsonService.go
+@@ -276,2 +276,7 @@
+ 	}
++	// F-UI: DNS tunnels have no server address, and a mieru client takes its
++	// ports from portBindings only.
++	for _, out := range outbounds {
++		util.FuiFixOutbound(out)
++	}
+ 	return &outbounds, &outTags, nil
+--- a/util/genLink.go
++++ b/util/genLink.go
+@@ -14,3 +14,3 @@
+ 
+-var InboundTypeWithLink = []string{"socks", "http", "mixed", "shadowsocks", "naive", "hysteria", "hysteria2", "anytls", "tuic", "vless", "trojan", "vmess"}
++var InboundTypeWithLink = []string{"socks", "http", "mixed", "shadowsocks", "naive", "hysteria", "hysteria2", "anytls", "tuic", "vless", "trojan", "vmess", "mieru", "cottendns", "soar"}
+ 
+@@ -114,2 +114,9 @@
+ 		return vmessLink(userConfig["vmess"], *inbound, Addrs)
++	// F-UI
++	case "mieru":
++		return mieruLink(userConfig["mieru"], *inbound, Addrs)
++	case "cottendns":
++		return cottenDNSLink(*inbound, JoinRemark(clientRemark, i.Tag))
++	case "soar":
++		return soarLink(*inbound, JoinRemark(clientRemark, i.Tag))
+ 	}
+--- a/util/outJson.go
++++ b/util/outJson.go
+@@ -64,2 +64,5 @@
+ 		vmessOut(&outJson, *inbound)
++	// F-UI
++	case "mieru", "sudoku", "cottendns", "soar":
++		fuiOut(&outJson, i.Type, *inbound)
+ 	default:
