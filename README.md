@@ -95,11 +95,10 @@ If MasterDnsVPN is running: `cp /root/server_config.toml /root/server_config.tom
 
 ### 2. Get the files
 
-On the server, run (replace `OWNER` with the name of the account this repository belongs to, shown
-at the top of this page):
+On the server,
 
 ```bash
-bash <(curl -fsSL https://github.com/OWNER/f-ui/releases/latest/download/f-ui-install.sh)
+bash <(curl -fsSL https://github.com/rahaanet2025/f-ui/releases/latest/download/f-ui-install.sh)
 ```
 
 If the server cannot reach GitHub, download `f-ui-install.sh` and `f-ui-linux-amd64.tar.gz` (or
@@ -301,28 +300,3 @@ The Go module path stays `github.com/alireza0/s-ui`, so following S-UI means mov
 and refreshing the patch. S-UI's original README is kept in the built source as `README.s-ui.md`.
 
 **Licence:** GPL-3.0, like S-UI. Included components keep their own licences (see [Credits](#credits)).
-
----
-
-## Changelog
-
-**v1.6.10.2**
-
-- The panel bundles its own typeface (Inter for Latin, Vazirmatn for Persian), so text in fields,
-  chips and buttons sits centred the same way on Windows, macOS and Linux.
-- The browser tab and the sidebar no longer show the server's address, and the DNS-tunnel help
-  text uses example domains instead of your own, so screenshots of the panel reveal nothing.
-- Login page: the language box lines up with the other fields; focused fields no longer show a
-  second frame inside them.
-- Clearer Persian wording for F-UI's settings, and a Persian README that reads right to left on
-  GitHub.
-
-**v1.6.10.1** (based on S-UI 1.6.10)
-
-- mieru, Sudoku, CottenDNS and Soar inbounds; shared port 53 with a fallback for other zones.
-- Redesigned interface with accent colours; Persian strings for everything new.
-- Installer with S-UI takeover, rollback and MasterDnsVPN handover.
-- The database is upgraded on every start, so clients copied from S-UI get their mieru login.
-- CottenDNS in the JSON subscription turns on Hiddify's resolver pool, so `resolvers: auto` works.
-- Forms no longer overlap: field labels, stacked fields, section cards and "off" switches in dark
-  mode are laid out and visible properly.
