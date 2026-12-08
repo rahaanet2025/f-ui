@@ -1,6 +1,8 @@
 package migration
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 
@@ -38,6 +40,13 @@ func fuiMigrate() error {
 		if changed > 0 {
 			fmt.Printf("f-ui: added mieru credentials to %d client(s)\n", changed)
 		}
+		changed, err = addMTProtoClientConfig(tx)
+		if err != nil {
+			return err
+		}
+		if changed > 0 {
+			fmt.Printf("f-ui: added Telegram proxy secrets to %d client(s)\n", changed)
+		}
 		return nil
 	})
 }
@@ -70,6 +79,48 @@ func addMieruClientConfig(tx *gorm.DB) (int, error) {
 			return 0, err
 		}
 		cfg["mieru"] = entry
+		encoded, err := json.Marshal(cfg)
+		if err != nil {
+			return 0, err
+		}
+		if err := tx.Exec("UPDATE clients SET config = ? WHERE id = ?", encoded, client.Id).Error; err != nil {
+			return 0, err
+		}
+		changed++
+	}
+	return changed, nil
+}
+
+// addMTProtoClientConfig gives every client its own Telegram proxy secret,
+// 16 random bytes in hex, named after the client like the other protocols.
+func addMTProtoClientConfig(tx *gorm.DB) (int, error) {
+	var clients []clientRow
+	if err := tx.Raw("SELECT id, name, config FROM clients").Scan(&clients).Error; err != nil {
+		return 0, err
+	}
+	changed := 0
+	for _, client := range clients {
+		cfg := map[string]json.RawMessage{}
+		if len(client.Config) > 0 {
+			if err := json.Unmarshal(client.Config, &cfg); err != nil {
+				continue
+			}
+		}
+		if _, exists := cfg["mtproto"]; exists {
+			continue
+		}
+		key := make([]byte, 16)
+		if _, err := rand.Read(key); err != nil {
+			return 0, err
+		}
+		entry, err := json.Marshal(map[string]string{
+			"name":   client.Name,
+			"secret": hex.EncodeToString(key),
+		})
+		if err != nil {
+			return 0, err
+		}
+		cfg["mtproto"] = entry
 		encoded, err := json.Marshal(cfg)
 		if err != nil {
 			return 0, err
