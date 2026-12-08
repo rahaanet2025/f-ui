@@ -6,7 +6,7 @@
 #
 # F-UI keeps only its own work in this repository; everything else comes
 # from upstream at the commits in UPSTREAM, so following S-UI is a matter of
-# moving SUI_COMMIT and refreshing patches/fui.patch.
+# moving SUI_COMMIT and refreshing patches/*.patch (applied in name order).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=${1:-$ROOT/src}
@@ -78,7 +78,7 @@ cp "$WORK/inter/package/LICENSE" frontend/src/assets/Inter-LICENSE.txt
 
 # --- names: S-UI -> F-UI
 printf 'f-ui' > config/name
-printf '1.6.10.2' > config/version
+printf '1.6.10.3' > config/version
 sed -i 's#C:\\\\Program Files\\\\s-ui\\\\db#C:\\\\Program Files\\\\f-ui\\\\db#; s#/usr/local/s-ui/db#/usr/local/f-ui/db#' config/config.go
 sed -i "s#https://api.github.com/repos/alireza0/s-ui/releases/latest#https://api.github.com/repos/$FUI_REPO/releases/latest#" service/update.go
 sed -i "s#https://github.com/alireza0/s-ui/releases/download/#https://github.com/$FUI_REPO/releases/download/#" service/upgrade.go
@@ -120,7 +120,9 @@ done
 # --- F-UI's own files, then its edits to upstream files
 cp -a "$ROOT/fui/." .
 cp "$ROOT/README.md" "$ROOT/README.fa.md" .
-patch -p1 -l --no-backup-if-mismatch -s < "$ROOT/patches/fui.patch"
+for p in "$ROOT"/patches/*.patch; do
+  patch -p1 -l --no-backup-if-mismatch -s < "$p"
+done
 cp "$ROOT/.github/workflows/build.yml" .github/workflows/build.yml 2>/dev/null || true
 sed -i "s#__FUI_REPO__#$FUI_REPO#" f-ui-install.sh
 chmod 755 f-ui-install.sh
