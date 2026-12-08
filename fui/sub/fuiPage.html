@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="{{.Lang}}" data-lang="{{.Lang}}" dir="{{if eq .Lang "fa"}}rtl{{else}}ltr{{end}}" data-v="{{.Default}}" data-os="android">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>{{.Title}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='17' fill='%234C7A8C'/%3E%3Cpath d='M22 15h22M22 15v34M22 31h17' fill='none' stroke='%23fff' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+try {
+  var l = localStorage.getItem('fui-lang'); if (l === 'fa' || l === 'en') { document.documentElement.dataset.lang = l; document.documentElement.lang = l; document.documentElement.dir = l === 'fa' ? 'rtl' : 'ltr' }
+  var v = localStorage.getItem('fui-iran'); if (v === 'direct' || v === 'block' || v === 'none') document.documentElement.dataset.v = v
+} catch (e) {}
+(function () {
+  var u = navigator.userAgent, os = 'android'
+  if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) os = 'ios'
+  else if (/Android/.test(u)) os = 'android'
+  else if (/Windows/.test(u)) os = 'windows'
+  else if (/Macintosh|Mac OS X/.test(u)) os = 'macos'
+  else if (/Linux|X11/.test(u)) os = 'linux'
+  document.documentElement.dataset.os = os
+})()
+</script>
+<style>
+:root {
+  --bg: #F1F2EF; --surface: #FAFAF8; --bright: #FFFFFF; --text: #202326; --muted: #62676D;
+  --line: rgba(32, 35, 38, .09); --accent: #4C7A8C; --on-accent: #FFFFFF; --soft: rgba(76, 122, 140, .10);
+  --ok: #6F9273; --warn: #B98F45; --bad: #B1625B; --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1F2124; --surface: #26292C; --bright: #2F3236; --text: #E6E7E4; --muted: #A0A5AA;
+    --line: rgba(255, 255, 255, .075); --accent: #7FA6B5; --on-accent: #15191B; --soft: rgba(127, 166, 181, .13);
+    --ok: #8DB092; --warn: #CFAA66; --bad: #CC847C;
+  }
+}
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100% }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.6 Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+html[data-lang=fa] body { font-family: Vazirmatn, "Segoe UI", Tahoma, system-ui, sans-serif; line-height: 1.8 }
+html[data-lang=fa] [lang=en], html[data-lang=en] [lang=fa] { display: none }
+.wrap { max-width: 760px; margin: 0 auto; padding: 16px 14px 40px }
+header { display: flex; align-items: center; gap: 10px; margin: 4px 2px 16px }
+header svg { width: 34px; height: 34px; flex: none }
+header .brand { font-weight: 650; letter-spacing: .2px }
+header .brand small { display: block; color: var(--muted); font-weight: 400; font-size: 12.5px; line-height: 1.3 }
+header .sp { flex: 1 }
+button, .btn {
+  font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--bright);
+  border-radius: 10px; padding: 7px 12px; text-decoration: none; display: inline-flex; align-items: center;
+  justify-content: center; gap: 6px; min-height: 38px; transition: background .15s, border-color .15s;
+}
+button:hover, .btn:hover { border-color: var(--accent) }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent) }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 14px }
+.card h2 { font-size: 15.5px; margin: 0 0 4px; font-weight: 650 }
+.help { color: var(--muted); font-size: 13.5px; margin: 0 0 12px }
+.user { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+.user .name { font-size: 19px; font-weight: 650; overflow-wrap: anywhere }
+.chip { font-size: 12.5px; border-radius: 99px; padding: 2px 10px; border: 1px solid currentColor; white-space: nowrap }
+.chip.active { color: var(--ok) } .chip.expired, .chip.depleted, .chip.disabled { color: var(--bad) }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px }
+.stat { background: var(--bright); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px }
+.stat .k { color: var(--muted); font-size: 12.5px }
+.stat .v { font-size: 16.5px; font-weight: 600; direction: ltr; unicode-bidi: isolate }
+html[dir=rtl] .stat .v { text-align: right }
+.bar { height: 8px; border-radius: 8px; background: var(--soft); overflow: hidden; margin-top: 8px }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 8px }
+.bar.hi i { background: var(--warn) } .bar.full i { background: var(--bad) }
+.sub { color: var(--muted); font-size: 12.5px; margin-top: 4px }
+.note { border-inline-start: 3px solid var(--bad); padding: 8px 12px; background: var(--bright); border-radius: 8px; margin-top: 14px }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bright); border: 1px solid var(--line); border-radius: 12px; padding: 4px }
+.seg button { border: 0; background: transparent; min-height: 40px; border-radius: 9px; font-weight: 550; padding: 6px 4px }
+html[data-v=direct] .seg [data-set=direct], html[data-v=block] .seg [data-set=block], html[data-v=none] .seg [data-set=none] { background: var(--accent); color: var(--on-accent) }
+.vhelp { margin: 10px 2px 0; font-size: 13.5px }
+.tag { font-size: 11.5px; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 0 8px; margin-inline-start: 6px; white-space: nowrap }
+.variant, .vhelp, .ospane { display: none }
+html[data-v=direct] [data-v=direct], html[data-v=block] [data-v=block], html[data-v=none] [data-v=none] { display: block }
+.apps-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px }
+.apps-row .btn { min-height: 44px; font-weight: 550 }
+.link { border-top: 1px solid var(--line); padding: 12px 0 }
+.link:first-of-type { border-top: 0; padding-top: 2px }
+.link .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.link .title { font-weight: 600; flex: 1; min-width: 150px }
+.link .url {
+  direction: ltr; text-align: left; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted);
+  background: var(--bright); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; margin-top: 8px;
+  overflow-wrap: anywhere; max-height: 4.6em; overflow: hidden;
+}
+details summary { cursor: pointer; color: var(--accent); font-size: 13.5px; margin-top: 8px; list-style: none; display: inline-flex; gap: 6px; align-items: center }
+details summary::-webkit-details-marker { display: none }
+details summary::before { content: "▸"; display: inline-block; transition: transform .15s }
+html[dir=rtl] details summary::before { content: "◂" }
+details[open] summary::before { transform: rotate(90deg) }
+html[dir=rtl] details[open] summary::before { transform: rotate(-90deg) }
+.qrbox { text-align: center; padding: 10px 0 4px }
+.qr { width: min(280px, 78vw); height: auto; border-radius: 12px; border: 6px solid #fff; background: #fff }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none }
+.tabs button { white-space: nowrap; min-height: 36px }
+html[data-os=android] .tabs [data-os-set=android], html[data-os=ios] .tabs [data-os-set=ios], html[data-os=windows] .tabs [data-os-set=windows],
+html[data-os=macos] .tabs [data-os-set=macos], html[data-os=linux] .tabs [data-os-set=linux] { background: var(--accent); color: var(--on-accent); border-color: var(--accent) }
+html[data-os=android] .ospane[data-os=android], html[data-os=ios] .ospane[data-os=ios], html[data-os=windows] .ospane[data-os=windows],
+html[data-os=macos] .ospane[data-os=macos], html[data-os=linux] .ospane[data-os=linux] { display: block }
+.app { background: var(--bright); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px }
+.app .head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.app .head b { font-size: 15.5px }
+.app .head .sp { flex: 1 }
+.app .protos { color: var(--muted); font-size: 12.5px; margin: 4px 0 6px }
+.app ol { margin: 6px 0 0; padding-inline-start: 20px; font-size: 13.5px }
+.app ol li { margin: 3px 0 }
+html[data-lang=fa] ol { list-style-type: persian }
+.app .head .btn { min-height: 34px; padding: 5px 11px }
+.cfg .proto { font: 11.5px ui-monospace, monospace; color: var(--accent); background: var(--soft); border-radius: 6px; padding: 1px 6px; text-transform: lowercase }
+footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 18px }
+.toast {
+  position: fixed; inset-inline: 0; bottom: 22px; margin: auto; width: max-content; max-width: 90vw; background: var(--text); color: var(--bg);
+  padding: 8px 16px; border-radius: 99px; font-size: 13.5px; opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: none }
+@media (max-width: 420px) { .stats { grid-template-columns: 1fr } .seg button { font-size: 13.5px } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#4C7A8C"/><path d="M22 15h22M22 15v34M22 31h17" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="brand">F-UI<small>{{t "title"}}</small></div>
+  <div class="sp"></div>
+  <button type="button" id="lang">{{t "lang"}}</button>
+</header>
+
+<section class="card">
+  <div class="user">
+    <div class="name" dir="auto">{{.Title}}</div>
+    <span class="chip {{.Status}}">{{t .Status}}</span>
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <div class="k">{{t "used"}}</div>
+      {{if .Unlimited}}
+      <div class="v"><span lang="en">{{.Used}}</span><span lang="fa">{{.UsedFa}}</span></div>
+      <div class="sub">{{t "unlimited"}}</div>
+      {{else}}
+      <div class="v"><span lang="en">{{.Used}} / {{.Total}}</span><span lang="fa">{{.UsedFa}} / {{.TotalFa}}</span></div>
+      <div class="bar{{if ge .Percent 100}} full{{else if ge .Percent 85}} hi{{end}}"><i style="width: {{.Percent}}%"></i></div>
+      <div class="sub">{{t "left"}}: <bdi lang="en">{{.Left}}</bdi><bdi lang="fa" dir="ltr">{{.LeftFa}}</bdi></div>
+      {{end}}
+    </div>
+    <div class="stat">
+      <div class="k">{{t "expiry"}}</div>
+      {{if .NoExpiry}}
+      <div class="v" style="direction: inherit">{{t "never"}}</div>
+      {{else if .FirstUse}}
+      <div class="v" style="direction: inherit; font-size: 14.5px">{{t "firstUse"}}</div>
+      {{else}}
+      <div class="v" style="direction: inherit"><span lang="en">{{.ExpiryEn}}</span><span lang="fa">{{.ExpiryFa}}</span></div>
+      <div class="sub">{{if gt .DaysLeft 0}}{{t "daysLeft" .DaysLeft}}{{else}}{{t "expired"}}{{end}}</div>
+      {{end}}
+    </div>
+  </div>
+  <div class="sub" style="margin-top: 10px">{{t "upload"}}: <bdi lang="en">{{.Up}}</bdi><bdi lang="fa" dir="ltr">{{.UpFa}}</bdi> · {{t "download"}}: <bdi lang="en">{{.Down}}</bdi><bdi lang="fa" dir="ltr">{{.DownFa}}</bdi></div>
+  {{if not .Enabled}}<div class="note">{{t "offNote"}}</div>{{end}}
+</section>
+
+{{if .Enabled}}
+<section class="card">
+  <h2>{{t "routing"}}</h2>
+  <p class="help">{{t "routingHelp"}}</p>
+  <div class="seg" role="tablist">
+    <button type="button" data-set="direct">{{t "direct"}}</button>
+    <button type="button" data-set="block">{{t "block"}}</button>
+    <button type="button" data-set="none">{{t "none"}}</button>
+  </div>
+  <p class="vhelp help" data-v="direct">{{t "directHelp"}}{{if and .ServerRules (eq .Default "direct")}}<span class="tag">{{t "serverSet"}}</span>{{end}}</p>
+  <p class="vhelp help" data-v="block">{{t "blockHelp"}}{{if and .ServerRules (eq .Default "block")}}<span class="tag">{{t "serverSet"}}</span>{{end}}</p>
+  <p class="vhelp help" data-v="none">{{t "noneHelp"}}</p>
+</section>
+
+{{range .Variants}}
+<div class="variant" data-v="{{.Mode}}">
+<section class="card">
+  <h2>{{t "add"}}</h2>
+  <p class="help">{{t "addHelp"}}</p>
+  <div class="apps-row">
+    {{range .Imports}}<a class="btn{{if eq .App "Hiddify"}} primary{{end}}" href="{{.Link}}">{{.App}}</a>{{end}}
+  </div>
+</section>
+
+<section class="card">
+  <h2>{{t "links"}}</h2>
+  {{template "link" .Main}}
+  {{template "link" .JSON}}
+  {{template "link" .Clash}}
+</section>
+</div>
+{{end}}
+
+<section class="card">
+  <h2>{{t "apps"}}</h2>
+  <div class="tabs" role="tablist">
+    <button type="button" data-os-set="android">{{t "android"}}</button>
+    <button type="button" data-os-set="ios">{{t "ios"}}</button>
+    <button type="button" data-os-set="windows">{{t "windows"}}</button>
+    <button type="button" data-os-set="macos">{{t "macos"}}</button>
+    <button type="button" data-os-set="linux">{{t "linux"}}</button>
+  </div>
+
+  <div class="ospane" data-os="android">
+    <div class="app">
+      <div class="head"><b>Hiddify</b><span class="tag">{{t "recommended"}}</span><span class="sp"></span>
+        <a class="btn primary" href="https://play.google.com/store/apps/details?id=app.hiddify.com" target="_blank" rel="noopener noreferrer">Google Play</a>
+        <a class="btn" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener noreferrer">APK</a></div>
+      <div class="protos">{{t "allProtos"}}</div>
+      <ol><li>{{t "hiddify1"}}</li><li>{{t "hiddify2"}}</li><li>{{t "hiddify3"}}</li></ol>
+    </div>
+    <div class="app">
+      <div class="head"><b>Happ</b><span class="sp"></span>
+        <a class="btn" href="https://github.com/Happ-proxy/happ-android" target="_blank" rel="noopener noreferrer">{{t "get"}}</a></div>
+      <div class="protos">{{t "stdProtos"}}</div>
+      <ol><li>{{t "happ1"}}</li><li>{{t "happ2"}}</li><li>{{t "happ3"}}</li></ol>
+    </div>
+    <div class="app">
+      <div class="head"><b>v2rayNG</b><span class="sp"></span>
+        <a class="btn" href="https://github.com/2dust/v2rayNG/releases/latest" target="_blank" rel="noopener noreferrer">APK</a></div>
+      <div class="protos">{{t "stdProtos"}}</div>
+      <ol><li>{{t "ng1"}}</li><li>{{t "ng2"}}</li><li>{{t "ng3"}}</li></ol>
+    </div>
+  </div>
+
+  <div class="ospane" data-os="ios">
+    <div class="app">
+      <div class="head"><b>Hiddify</b><span class="tag">{{t "recommended"}}</span><span class="sp"></span>
+        <a class="btn primary" href="https://apps.apple.com/app/hiddify-proxy-vpn/id6596777532" target="_blank" rel="noopener noreferrer">App Store</a></div>
+      <div class="protos">{{t "allProtos"}}</div>
+      <ol><li>{{t "hiddify1"}}</li><li>{{t "hiddify2"}}</li><li>{{t "hiddify3"}}</li></ol>
+    </div>
+    <div class="app">
+      <div class="head"><b>Happ</b><span class="sp"></span>
+        <a class="btn" href="https://apps.apple.com/app/happ-proxy-utility/id6504287215" target="_blank" rel="noopener noreferrer">App Store</a></div>
+      <div class="protos">{{t "stdProtos"}}</div>
+      <ol><li>{{t "happ1"}}</li><li>{{t "happ2"}}</li><li>{{t "happ3"}}</li></ol>
+    </div>
+    <div class="app">
+      <div class="head"><b>Streisand</b><span class="sp"></span>
+        <a class="btn" href="https://apps.apple.com/app/streisand/id6450534064" target="_blank" rel="noopener noreferrer">App Store</a></div>
+      <div class="protos">{{t "stdProtos"}}</div>
+      <ol><li>{{t "str1"}}</li><li>{{t "str2"}}</li><li>{{t "str3"}}</li></ol>
+    </div>
+  </div>
+
+  <div class="ospane" data-os="windows">
+    <div class="app">
+      <div class="head"><b>Hiddify</b><span class="tag">{{t "recommended"}}</span><span class="sp"></span>
+        <a class="btn primary" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener noreferrer">{{t "get"}}</a></div>
+      <div class="protos">{{t "allProtos"}}</div>
+      <ol><li>{{t "hdesk1"}}</li><li>{{t "hiddify2"}}</li><li>{{t "hiddify3"}}</li></ol>
+    </div>
+    <div class="app">
+      <div class="head"><b>v2rayN</b><span class="sp"></span>
+        <a class="btn" href="https://github.com/2dust/v2rayN/releases/latest" target="_blank" rel="noopener noreferrer">{{t "get"}}</a></div>
+      <div class="protos">{{t "stdProtos"}}</div>
+      <ol><li>{{t "v2n1"}}</li><li>{{t "v2n2"}}</li><li>{{t "v2n3"}}</li></ol>
+    </div>
+    <div class="app">
+      <div class="head"><b>Clash Verge Rev</b><span class="sp"></span>
+        <a class="btn" href="https://github.com/clash-verge-rev/clash-verge-rev/releases/latest" target="_blank" rel="noopener noreferrer">{{t "get"}}</a></div>
+      <div class="protos">{{t "clashProtos"}}</div>
+      <ol><li>{{t "cv1"}}</li><li>{{t "cv2"}}</li><li>{{t "cv3"}}</li></ol>
+    </div>
+  </div>
+
+  <div class="ospane" data-os="macos">
+    <div class="app">
+      <div class="head"><b>Hiddify</b><span class="tag">{{t "recommended"}}</span><span class="sp"></span>
+        <a class="btn primary" href="https://apps.apple.com/app/hiddify-proxy-vpn/id6596777532" target="_blank" rel="noopener noreferrer">App Store</a>
+        <a class="btn" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener noreferrer">DMG</a></div>
+      <div class="protos">{{t "allProtos"}}</div>
+      <ol><li>{{t "hdesk1"}}</li><li>{{t "hiddify2"}}</li><li>{{t "hiddify3"}}</li></ol>
+    </div>
+    <div class="app">
+      <div class="head"><b>Happ</b><span class="sp"></span>
+        <a class="btn" href="https://apps.apple.com/app/happ-proxy-utility/id6504287215" target="_blank" rel="noopener noreferrer">App Store</a></div>
+      <div class="protos">{{t "stdProtos"}}</div>
+      <ol><li>{{t "happ1"}}</li><li>{{t "happ2"}}</li><li>{{t "happ3"}}</li></ol>
+    </div>
+    <div class="app">
+      <div class="head"><b>Clash Verge Rev</b><span class="sp"></span>
+        <a class="btn" href="https://github.com/clash-verge-rev/clash-verge-rev/releases/latest" target="_blank" rel="noopener noreferrer">{{t "get"}}</a></div>
+      <div class="protos">{{t "clashProtos"}}</div>
+      <ol><li>{{t "cv1"}}</li><li>{{t "cv2"}}</li><li>{{t "cv3"}}</li></ol>
+    </div>
+  </div>
+
+  <div class="ospane" data-os="linux">
+    <div class="app">
+      <div class="head"><b>Hiddify</b><span class="tag">{{t "recommended"}}</span><span class="sp"></span>
+        <a class="btn primary" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener noreferrer">AppImage</a></div>
+      <div class="protos">{{t "allProtos"}}</div>
+      <ol><li>{{t "hdesk1"}}</li><li>{{t "hiddify2"}}</li><li>{{t "hiddify3"}}</li></ol>
+    </div>
+    <div class="app">
+      <div class="head"><b>v2rayN</b><span class="sp"></span>
+        <a class="btn" href="https://github.com/2dust/v2rayN/releases/latest" target="_blank" rel="noopener noreferrer">{{t "get"}}</a></div>
+      <div class="protos">{{t "stdProtos"}}</div>
+      <ol><li>{{t "v2n1"}}</li><li>{{t "v2n2"}}</li><li>{{t "v2n3"}}</li></ol>
+    </div>
+    <div class="app">
+      <div class="head"><b>Clash Verge Rev</b><span class="sp"></span>
+        <a class="btn" href="https://github.com/clash-verge-rev/clash-verge-rev/releases/latest" target="_blank" rel="noopener noreferrer">{{t "get"}}</a></div>
+      <div class="protos">{{t "clashProtos"}}</div>
+      <ol><li>{{t "cv1"}}</li><li>{{t "cv2"}}</li><li>{{t "cv3"}}</li></ol>
+    </div>
+  </div>
+</section>
+
+{{if .Telegram}}
+<section class="card">
+  <h2>{{t "telegram"}}</h2>
+  <p class="help">{{t "telegramHelp"}}</p>
+  {{range .Telegram}}
+  <div class="link">
+    <div class="row">
+      <span class="title" dir="auto">{{if .Name}}{{.Name}}{{else}}Telegram{{end}}</span>
+      <a class="btn primary" href="{{.Open}}">{{t "openTelegram"}}</a>
+      <button type="button" data-copy="{{.URL}}">{{t "copy"}}</button>
+    </div>
+    {{if .QR}}<details><summary>{{t "qr"}}</summary><div class="qrbox">{{.QR}}<div class="help" style="margin-top: 6px">{{t "telegramQR"}}</div></div></details>{{end}}
+  </div>
+  {{end}}
+</section>
+{{end}}
+
+{{if .Configs}}
+<section class="card">
+  <h2>{{t "configs"}}</h2>
+  <p class="help">{{t "configsHelp"}}</p>
+  {{range .Configs}}
+  <div class="link cfg">
+    <div class="row">
+      <span class="title" dir="auto">{{.Name}}</span>
+      {{if .Protocol}}<span class="proto">{{.Protocol}}</span>{{end}}
+      <button type="button" data-copy="{{.URI}}">{{t "copy"}}</button>
+    </div>
+    {{if .QR}}<details><summary>{{t "qr"}}</summary><div class="qrbox">{{.QR}}</div></details>{{end}}
+  </div>
+  {{end}}
+</section>
+{{end}}
+{{end}}
+
+<footer>{{t "footer"}}<br>F-UI</footer>
+</div>
+<div class="toast" id="toast">{{t "copied"}}</div>
+
+{{define "link"}}
+<div class="link">
+  <div class="row">
+    <span class="title">{{if eq .Kind "main"}}{{t "mainLink"}}{{else if eq .Kind "json"}}{{t "jsonLink"}}{{else}}{{t "clashLink"}}{{end}}</span>
+    <button type="button" class="primary-copy" data-copy="{{.URL}}">{{t "copy"}}</button>
+  </div>
+  <div class="help" style="margin: 4px 0 0">{{if eq .Kind "main"}}{{t "mainHelp"}}{{else if eq .Kind "json"}}{{t "jsonHelp"}}{{else}}{{t "clashHelp"}}{{end}}</div>
+  <div class="url">{{.URL}}</div>
+  {{if .QR}}<details><summary>{{t "qr"}}</summary><div class="qrbox">{{.QR}}<div class="help" style="margin-top: 6px">{{t "qrHelp"}}</div></div></details>{{end}}
+</div>
+{{end}}
+
+<script>
+(function () {
+  var root = document.documentElement
+  function save(k, v) { try { localStorage.setItem(k, v) } catch (e) {} }
+  document.getElementById('lang').addEventListener('click', function () {
+    var l = root.dataset.lang === 'fa' ? 'en' : 'fa'
+    root.dataset.lang = l; root.lang = l; root.dir = l === 'fa' ? 'rtl' : 'ltr'; save('fui-lang', l)
+  })
+  document.querySelectorAll('[data-set]').forEach(function (b) {
+    b.addEventListener('click', function () { root.dataset.v = b.dataset.set; save('fui-iran', b.dataset.set) })
+  })
+  document.querySelectorAll('[data-os-set]').forEach(function (b) {
+    b.addEventListener('click', function () { root.dataset.os = b.dataset.osSet })
+  })
+  var toast = document.getElementById('toast'), timer
+  function shown() { toast.classList.add('show'); clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove('show') }, 1600) }
+  function fallback(text) {
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select()
+    try { document.execCommand('copy'); shown() } catch (e) {}
+    document.body.removeChild(ta)
+  }
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = b.dataset.copy
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(shown, function () { fallback(text) })
+      else fallback(text)
+    })
+  })
+})()
+</script>
+</body>
+</html>
