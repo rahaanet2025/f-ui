@@ -1,0 +1,272 @@
+/* F-UI look: floating sidebar, frosted toolbar, grouped
+   cards with hairline borders, compact 13px type. Colours come from the
+   Vuetify theme in plugins/vuetify.ts. */
+
+/* One bundled typeface, so text sits the same way on every system: with
+   whatever font the system supplied (Segoe UI on Windows, SF on macOS),
+   labels drifted above the centre of fields, chips and buttons. Inter
+   (SIL OFL 1.1) covers Latin; Vazirmatn covers Persian. */
+@font-face {
+  font-family: "F-UI Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@/assets/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "F-UI Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@/assets/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("@/assets/Vazirmatn-UI-NL-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --fui-acc: rgb(var(--v-theme-primary));
+  --fui-acc-soft: rgba(var(--v-theme-primary), 0.15);
+  --fui-line: rgba(var(--v-border-color), var(--v-border-opacity));
+  --fui-fill: rgba(var(--v-theme-on-surface), 0.055);
+  --fui-fill2: rgba(var(--v-theme-on-surface), 0.11);
+  --fui-ink2: rgba(var(--v-theme-on-surface), 0.66);
+  --fui-ink3: rgba(var(--v-theme-on-surface), 0.48);
+  --fui-shadow: 0 1px 1px rgba(32, 35, 38, .04), 0 6px 20px rgba(32, 35, 38, .06);
+  --fui-pop: 0 2px 6px rgba(32, 35, 38, .08), 0 18px 48px rgba(32, 35, 38, .18);
+}
+.v-theme--dark {
+  --fui-shadow: 0 1px 1px rgba(0, 0, 0, .2), 0 6px 20px rgba(0, 0, 0, .25);
+  --fui-pop: 0 2px 6px rgba(0, 0, 0, .3), 0 18px 48px rgba(0, 0, 0, .5);
+}
+
+html body, html body .v-application {
+  font-family: "F-UI Sans", "Vazirmatn", system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+.v-application {
+  font-size: 13px;
+  line-height: 1.45;
+  background: rgb(var(--v-theme-background)) !important;
+}
+html body .headline,
+.v-application .text-h1, .v-application .text-h2, .v-application .text-h3,
+.v-application .text-h4, .v-application .text-h5, .v-application .text-h6,
+.v-application .text-body-1, .v-application .text-body-2, .v-application .text-subtitle-1,
+.v-application .text-subtitle-2, .v-application .text-caption, .v-application .text-button {
+  font-family: inherit !important;
+  letter-spacing: -0.005em !important;
+}
+:focus-visible {
+  outline: 3px solid var(--fui-acc-soft);
+  outline-offset: 1px;
+}
+/* a focused field already shows its own ring; the input inside it does not
+   need a second frame */
+.v-field input:focus-visible,
+.v-field textarea:focus-visible { outline: none; }
+
+/* ------------------------------------------------------------ sidebar */
+.fui-side.v-navigation-drawer {
+  margin: 8px !important;
+  height: calc(100% - 16px) !important;
+  border-radius: 16px;
+  border: 1px solid var(--fui-line) !important;
+  box-shadow: var(--fui-shadow) !important;
+  background: rgb(var(--v-theme-surface-variant)) !important;
+  overflow: hidden;
+}
+.fui-side .v-navigation-drawer__content { padding: 0 10px 10px; }
+.fui-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 6px 10px;
+}
+.fui-appicon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--fui-acc);
+  color: rgb(var(--v-theme-on-primary));
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .12);
+  flex-shrink: 0;
+}
+.fui-appicon svg { width: 18px; height: 18px; }
+.fui-brand b { font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+.fui-brand small { display: block; font-size: 11px; color: var(--fui-ink3); font-weight: 500; }
+.fui-sh {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--fui-ink3);
+  padding: 14px 8px 4px;
+}
+.fui-side .v-list { padding: 0; background: transparent; }
+.fui-side .v-list-item.fui-si {
+  min-height: 30px !important;
+  height: 30px;
+  padding: 0 9px !important;
+  border-radius: 8px !important;
+  margin-bottom: 1px;
+}
+.fui-side .fui-si .v-list-item__prepend > .v-icon { color: var(--fui-acc); opacity: 1; font-size: 17px; }
+.fui-side .fui-si .v-list-item__spacer { width: 9px !important; }
+.fui-side .fui-si .v-list-item-title { font-size: 13px; font-weight: 450; letter-spacing: 0; }
+.fui-side .fui-si .v-list-item__overlay { display: none; }
+.fui-side .fui-si:hover { background: var(--fui-fill); }
+.fui-side .fui-si.v-list-item--active { background: var(--fui-acc-soft); color: inherit; }
+.fui-sidefoot {
+  border-top: 1px solid var(--fui-line);
+  padding: 12px 14px 14px;
+  font-size: 11.5px;
+  color: var(--fui-ink3);
+}
+.fui-sidefoot a { color: var(--fui-ink3); text-decoration: none; }
+.fui-sidefoot a:hover { color: rgb(var(--v-theme-on-surface)); }
+.fui-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  display: inline-block; margin-inline-end: 5px; vertical-align: 1px;
+  background: rgb(var(--v-theme-success));
+}
+
+/* ------------------------------------------------------------ toolbar */
+.fui-toolbar.v-app-bar {
+  background: rgba(var(--v-theme-background), 0.88) !important;
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: none !important;
+  border-bottom: 0 !important;
+}
+.fui-toolbar .v-toolbar__content { padding-inline: 20px 14px; }
+.fui-toolbar .v-app-bar-title,
+.fui-toolbar .v-toolbar-title { flex: 1 1 auto; margin-inline-start: 4px; }
+.fui-toolbar .v-toolbar-title__placeholder {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+  text-align: start;
+}
+.fui-toolbar .v-btn--icon { color: var(--fui-ink2); }
+.fui-toolbar .v-btn--icon:hover { color: rgb(var(--v-theme-on-surface)); }
+
+/* ------------------------------------------------------------ cards and groups */
+.v-card {
+  border: 1px solid var(--fui-line);
+  box-shadow: none !important;
+  background: rgb(var(--v-theme-surface));
+}
+.v-card .v-card { border-radius: 12px !important; }
+.v-overlay .v-card,
+.v-dialog > .v-overlay__content > .v-card {
+  box-shadow: var(--fui-pop) !important;
+  border-radius: 14px !important;
+}
+/* section cards inside a dialog are flat; only the dialog itself floats */
+.v-overlay .v-card .v-card {
+  box-shadow: none !important;
+  border-radius: 12px !important;
+}
+.v-card-title { font-size: 15px !important; font-weight: 650 !important; letter-spacing: -.01em !important; }
+.v-card-subtitle {
+  text-align: start !important;
+  border-bottom: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--fui-ink2) !important;
+  opacity: 1 !important;
+  padding-top: 12px !important;
+  min-height: 20px;
+}
+.v-divider { border-color: var(--fui-line) !important; opacity: 1 !important; }
+
+/* ------------------------------------------------------------ controls */
+.v-btn {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 500 !important;
+}
+.v-btn--variant-elevated, .v-btn--variant-flat { box-shadow: 0 1px 0 rgba(0, 0, 0, .03) !important; }
+.v-btn.v-btn--density-default:not(.v-btn--icon) { height: 32px; }
+.v-field { border-radius: 8px !important; font-size: 13px; }
+.v-field--variant-outlined .v-field__outline { --v-field-border-opacity: 0.14; }
+.v-field--focused { box-shadow: 0 0 0 3px var(--fui-acc-soft); }
+.v-label { font-size: 13px !important; }
+.v-chip { font-weight: 600; font-size: 11.5px; }
+.v-tab { text-transform: none !important; letter-spacing: 0 !important; }
+.v-table { background: transparent !important; font-size: 13px; }
+.v-table > .v-table__wrapper > table > thead > tr > th {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--fui-ink2) !important;
+}
+
+.fui-help {
+  font-size: 12px;
+  color: var(--fui-ink3);
+  line-height: 1.55;
+  padding: 2px 6px 8px;
+}
+.v-main { background: rgb(var(--v-theme-background)); }
+
+/* card grids: a little air between the cards */
+.v-main > .v-main__scroller > .v-container > .v-row,
+.v-main .v-container > .v-row:has(> .v-col > .v-card) { --v-col-gap-x: 12px; --v-col-gap-y: 12px; }
+.v-main .v-card .v-card-item { padding: 12px 14px 6px; }
+.v-main .v-card .v-card-title { font-size: 14px !important; }
+.v-main .v-card-actions { border-top: 1px solid var(--fui-line); min-height: 44px; }
+.v-main { padding-inline-end: 6px; }
+
+/* room for the floating sidebar */
+@media (min-width: 960px) {
+  .v-main { margin-inline-start: 22px !important; }
+}
+
+/* ------------------------------------------------------------ forms
+   Vuetify 4 spaces a row with CSS gap, and its compact gap (8px) is less
+   than the height an outlined field's label rises above the field, so labels
+   sat on the field above. Every rule here makes room for that label. */
+.v-row--density-compact { --v-col-gap-x: 12px; }
+.v-row--density-compact:has(.v-field) { --v-col-gap-y: 20px; }
+.v-row--density-compact:has(.v-field) + .v-row--density-compact,
+.v-row--density-compact + .v-row--density-compact:has(.v-field) { margin-top: 20px; }
+/* fields stacked inside one column (a client's vless UUID and Flow) */
+.v-col > .v-input + .v-input,
+.v-col > .v-input + .v-row,
+.v-col > .v-row + .v-input { margin-top: 20px; }
+/* the first row of a dialog, a tab or a section card: room above its labels */
+.v-dialog .v-card-text > .v-container { padding-top: 14px !important; }
+.v-window-item { padding-top: 10px; }
+.v-card-subtitle + .v-row,
+.v-card-item + .v-row { padding-top: 10px; }
+
+/* section cards inside a dialog or page: inner padding and space between them */
+.v-card .v-card { padding-bottom: 14px; }
+.v-card .v-card > .v-row,
+.v-card .v-card > .v-card-text > .v-row { padding-inline: 14px; }
+.v-card .v-card > .fui-help { padding-inline: 16px; }
+.v-card .v-card > .v-card-actions { padding-inline: 14px; }
+.v-card .v-card + .v-card,
+.v-window-item > .v-card + .v-card { margin-top: 12px; }
+
+/* switches and checkboxes: line them up with the fields beside them, and keep
+   an "off" switch visible on a dark surface */
+.v-switch.v-input { padding-inline-start: .4rem; }
+.v-switch .v-switch__track { opacity: 1 !important; }
+.v-switch .v-selection-control:not(.v-selection-control--dirty) .v-switch__track {
+  background-color: rgba(var(--v-theme-on-surface), .2) !important;
+}
+.v-switch .v-selection-control:not(.v-selection-control--dirty) .v-switch__thumb {
+  background-color: rgba(var(--v-theme-on-surface), .75) !important;
+  color: rgba(var(--v-theme-on-surface), .75) !important;
+}
+
+/* a dialog takes focus when it opens; that is not a reason for a frame */
+.v-overlay__content:focus,
+.v-overlay__content:focus-visible,
+.v-dialog > .v-overlay__content > .v-card:focus-visible { outline: none; }
