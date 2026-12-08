@@ -3,9 +3,10 @@
 # F-UI
 
 **F-UI is a web panel for running a proxy server.** It is [S-UI](https://github.com/alireza0/s-ui) — the
-sing-box panel by **alireza0** — with four more protocols built in (**mieru**, **Sudoku**,
-**CottenDNS** and **Soar**), a redesigned interface, and an installer that can take over an existing
-S-UI server without losing anything.
+sing-box panel by **alireza0** — with five more protocols built in (**mieru**, **Sudoku**,
+**CottenDNS**, **Soar** and a **Telegram proxy**), Iran routing rules in the core, a page of their
+own for every client, a redesigned interface, and an installer that can take over an existing S-UI
+server without losing anything.
 
 Everything S-UI does, F-UI still does: the same inbounds, clients, traffic limits, subscriptions,
 routing, TLS and DNS pages. Your S-UI database works in F-UI as it is.
@@ -14,11 +15,11 @@ routing, TLS and DNS pages. Your S-UI database works in F-UI as it is.
 - [What F-UI adds](#what-f-ui-adds)
 - [Install](#install)
 - [Set up the new protocols](#set-up-the-new-protocols)
-- [Connect with Hiddify](#connect-with-hiddify)
+- [Iranian sites: direct or blocked](#iranian-sites-direct-or-blocked)
+- [Connect: the client's page and Hiddify](#connect-the-clients-page-and-hiddify)
 - [Update, back up, roll back](#update-back-up-roll-back)
 - [Troubleshooting](#troubleshooting)
 - [For developers](#for-developers)
-- [Changelog](#changelog)
 
 ---
 
@@ -34,6 +35,9 @@ F-UI exists because of other people's work. Thank you to:
 | [mieru](https://github.com/enfein/mieru) | enfein | The mieru server | GPL-3.0 |
 | [CottenDNS](https://github.com/WhiteDNS/CottenDNS) | WhiteDNS | The CottenDNS server (included in `third_party/cottendns`) | MIT |
 | [Soar](https://github.com/getlantern/soar) | Lantern | The Soar server | Apache-2.0 |
+| [mtg](https://github.com/9seconds/mtg) | 9seconds | The Telegram proxy (MTProto with fake TLS) | MIT |
+| [Iran-sing-box-rules](https://github.com/Chocolate4U/Iran-sing-box-rules), [Iran-clash-rules](https://github.com/Chocolate4U/Iran-clash-rules), [Iran-v2ray-rules](https://github.com/Chocolate4U/Iran-v2ray-rules) | Chocolate4U | The lists of Iranian domains and IP ranges, downloaded daily (not included in F-UI) | GPL-3.0 |
+| [go-qrcode](https://github.com/skip2/go-qrcode) | skip2 | QR codes on the client's page | MIT |
 | [Inter](https://github.com/rsms/inter) | Rasmus Andersson | The panel's typeface, bundled so the panel looks the same on every system | SIL OFL 1.1 |
 
 **If F-UI is useful to you, please support the original developer of S-UI:
@@ -46,14 +50,41 @@ here, not to them.
 
 ## What F-UI adds
 
-### Four protocols
+### Five protocols
 
-| Protocol | What it is | Why it helps | Needs a domain? | Hiddify import |
+| Protocol | What it is | Why it helps | Needs a domain? | How clients connect |
 |---|---|---|---|---|
 | **mieru** | An encrypted TCP/UDP proxy that does not use TLS | Nothing looks like TLS or a known protocol, so TLS-based blocking does not apply. Every client gets its own login, so traffic is counted per client. Can listen on a port range. | No | `mierus://` link |
 | **Sudoku** | A proxy that shapes its bytes to look like low-entropy text, with an optional HTTP mask | Defeats filters that flag random-looking (encrypted) traffic. A fallback address sends anything that is not Sudoku to a real website, so active probes see an ordinary server. | No | JSON subscription |
 | **CottenDNS** | A DNS tunnel: traffic travels inside DNS queries through public resolvers | Works when almost everything except DNS is blocked. Speaks the MasterDnsVPN protocol, so the Hiddify app's `masterdns` client connects to it. AES-256-GCM, up to 8 tunnel domains. | Yes (a delegated subdomain) | `masterdns://` link |
 | **Soar** | A DNS tunnel with a pinned Ed25519 server key | Same use as CottenDNS; clients verify the server's key, and the app can find working resolvers in your country itself. | Yes (a delegated subdomain) | `soar://` link |
+| **Telegram proxy** | MTProto with fake TLS, served by mtg inside the core | Telegram works without any VPN app: the link opens in Telegram itself. The connection looks like HTTPS to a website you choose; anyone without a valid secret (a browser, a scanner, a censor's probe) is handed to that real website. TLS record sizes and traffic timing imitate a real web server, and replayed handshakes are refused. Every client gets its own secret, so traffic is counted per client. | Recommended (your own, pointing at the server) | `https://t.me/proxy` link, opened in Telegram |
+
+### Iranian sites in the core
+
+On **Rules**, choose what the server does with traffic to Iranian domains and to Iranian IP ranges:
+no rule, **direct**, or **block**. Blocking keeps clients from reaching Iranian sites through your
+server, which helps keep the server from being identified. Each client can be given its own choice in
+its settings. The rules run in sing-box itself, ahead of your other rules, so they apply to every
+protocol, every app and every kind of subscription. The lists are Chocolate4U's, downloaded next to
+the database and refreshed every day while a rule is on.
+
+### A page for every client
+
+Opening a client's subscription link in a browser shows that client's page instead of the raw
+subscription (apps still get the subscription from the same link):
+
+- name, status, data used and left, and the end date (in the Persian calendar in Persian);
+- subscription links in three variants — **Iran direct**, **Iran blocked** and **no routing** —
+  each with a QR code. The variants carry the routing to the device: rule-sets in the JSON
+  (sing-box, Hiddify) and Clash subscriptions, and a routing profile that Happ applies by itself;
+- one-tap import buttons for Hiddify, Happ, v2rayNG, Streisand, sing-box and Clash;
+- the Telegram proxy with an **Open in Telegram** button;
+- every config on its own, with a QR code;
+- the apps for Android, iPhone, Windows, macOS and Linux, with download links and steps;
+- Persian and English, light and dark, in F-UI's look. The page loads nothing from other sites.
+
+Apps that show a profile's website (Hiddify, Happ) link to this page.
 
 ### Port 53 shared by every DNS tunnel
 
@@ -128,13 +159,13 @@ The installer uses an archive placed next to it instead of downloading one.
 | `bash f-ui-install.sh --masterdns-behind` | Move MasterDnsVPN from port 53 to `127.0.0.1:5300` |
 | `bash f-ui-install.sh --rollback` | Stop F-UI, start S-UI again, put MasterDnsVPN back on port 53 |
 | `bash f-ui-install.sh --uninstall` | Remove F-UI (S-UI and its database are left alone) |
-| `bash f-ui-install.sh --version=v1.6.10.2` | Install a specific release |
+| `bash f-ui-install.sh --version=v1.6.10.3` | Install a specific release |
 
 ---
 
 ## Set up the new protocols
 
-All four are added from **Inbounds → Add → Type**. After saving, attach clients to the inbound
+All five are added from **Inbounds → Add → Type**. After saving, attach clients to the inbound
 (in the inbound's **Clients** field, or from the client's own page). Each client's links and
 subscriptions then include it.
 
@@ -206,6 +237,27 @@ ufw allow 53/udp && ufw allow 53/tcp
 4. **Other zones go to:** as for CottenDNS.
 5. Attach clients and save.
 
+### Telegram proxy
+
+1. **Type:** MTProto. Port **443** is the least suspicious; any free port works.
+2. **Posed-as website (domain):** the site the connection pretends to be. Best: a domain of your own
+   whose A record points at this server, for example `www.example.com`. A well-known site you do not
+   control also works but is easier to spot (its real IPs are not yours).
+3. **Website address / port** (optional): where visitors who are not Telegram are sent. Empty means
+   the domain itself on port 443. With your own domain, run a small real website on another port of
+   this server (for example nginx with a Let's Encrypt certificate on `127.0.0.1:8443`) and enter
+   `127.0.0.1` and `8443`: the server then answers browsers and probes exactly like that website.
+4. **Record sizes like a real web server (DRS):** keep on. **Pages to imitate** (optional): one or
+   two `https://` pages of that site, which mtg fetches now and then to shape its traffic like it.
+5. **Reach Telegram over:** IPv4 first unless your server has good IPv6.
+6. Attach clients, save, and open the port (`ufw allow 443/tcp`).
+
+Each client gets its own secret (on the client's **Config** tab) and its own link. The link is not
+put in subscriptions, which proxy apps cannot use it from; it is on the client's page with an
+**Open in Telegram** button and a QR code, and in the panel's QR dialog. Connections to Telegram go
+through sing-box's routing, so a rule that sends traffic out through WARP or another server applies
+to them too.
+
 ### Keeping MasterDnsVPN working (if you already run it)
 
 MasterDnsVPN and F-UI cannot both listen on port 53, so F-UI listens and passes MasterDnsVPN's
@@ -225,8 +277,29 @@ dig @YOUR_SERVER_IP test.c.example.com TXT    # answered by CottenDNS
 
 ---
 
-## Connect with Hiddify
+## Iranian sites: direct or blocked
 
+1. Open **Rules**. The **Iranian sites and IPs** card is at the top.
+2. Set **Iranian domains** and **Iranian IP ranges** to **Direct**, **Block** or **No rule**, and
+   save. The core restarts once; the lists download in the background and the rules start working
+   as soon as they are in place (**Update lists now** fetches them at once).
+3. For a client that needs something else, open the client and set **Iranian sites** to its own
+   choice (**As the server** follows the card). Sudoku and the DNS tunnels share one key for all
+   clients, so only the server-wide choice applies to them.
+
+The server needs to reach `raw.githubusercontent.com` or `cdn.jsdelivr.net` to download the lists.
+
+On the user's side, the client's page offers the **Iran direct** subscription: Iranian sites then
+open on the device without going through the server at all (JSON and Clash subscriptions carry the
+rules; Happ gets them as a routing profile; in other apps use their own Iran routing setting).
+
+---
+
+## Connect: the client's page and Hiddify
+
+- **The client's page (easiest):** in the client list open the QR dialog and press **Client's page**,
+  or send the client their subscription link: opened in a browser it shows the page, with one-tap
+  import buttons, QR codes, the Telegram proxy and instructions for every system.
 - **Subscription (recommended):** copy the client's **JSON subscription** link from the client's
   QR code dialog (the QR icon in the Clients list) and add it in Hiddify (**+** → paste). It carries every protocol, including Sudoku.
   After changing inbounds, refresh the profile in Hiddify.
@@ -268,6 +341,8 @@ DNS tunnels are much slower than the other protocols. Use them when the others a
 | A DNS-tunnel inbound will not start | Something else holds port 53: `ss -lunp 'sport = :53'`. For MasterDnsVPN run `--masterdns-behind`; the installer frees systemd-resolved's stub itself. |
 | DNS tunnel connects but no traffic | Check the NS record with `dig NS c.example.com`, make sure the records are not proxied, and that TCP **and** UDP 53 are open. |
 | The panel's own update button finds nothing | Use the installer to update; releases may keep the same version number. |
+| Iran rules saved but not working | On **Rules**, check that both lists show a date. If not, press **Update lists now** and look at the error under it: the server must reach `raw.githubusercontent.com` or `cdn.jsdelivr.net`. |
+| Telegram proxy link does nothing | Open it on a device with Telegram installed. If Telegram shows the proxy as unavailable, check the port is open and the client is attached to the MTProto inbound; check the server's clock (fake TLS refuses clients whose time is far off). |
 
 Logs: `journalctl -u f-ui -n 100 --no-pager`.
 
@@ -282,7 +357,7 @@ pinned in [`UPSTREAM`](UPSTREAM):
 |---|---|
 | `UPSTREAM` | S-UI, S-UI frontend, hiddify-sing-box (Sudoku) and CottenDNS commits, and the Inter font package |
 | `fui/` | Files F-UI adds or replaces, at their place in the tree |
-| `patches/fui.patch` | F-UI's edits to upstream files |
+| `patches/*.patch` | F-UI's edits to upstream files, applied in name order |
 | `i18n/en.block`, `i18n/fa.block` | F-UI's interface strings in English and Persian |
 | `scripts/assemble.sh` | Fetches upstream, renames S-UI to F-UI, copies `fui/`, applies the patch |
 | `scripts/ci.sh` | Assembles, tests and builds for linux amd64 and arm64 |
@@ -297,6 +372,6 @@ release named after the version with `f-ui-linux-amd64.tar.gz`, `f-ui-linux-arm6
 `SHA256SUMS` and `f-ui-install.sh`.
 
 The Go module path stays `github.com/alireza0/s-ui`, so following S-UI means moving `SUI_COMMIT`
-and refreshing the patch. S-UI's original README is kept in the built source as `README.s-ui.md`.
+and refreshing the patches. S-UI's original README is kept in the built source as `README.s-ui.md`.
 
 **Licence:** GPL-3.0, like S-UI. Included components keep their own licences (see [Credits](#credits)).
