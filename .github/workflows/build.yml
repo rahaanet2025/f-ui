@@ -1,0 +1,79 @@
+name: Build F-UI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-aarch64-linux-gnu librsvg2-bin imagemagick >/dev/null
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.4"
+          cache: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build
+        id: build
+        run: bash scripts/ci.sh
+
+      - name: Publish the log on the ci-logs branch
+        if: always()
+        run: |
+          set -e
+          mkdir -p /tmp/logs && cd /tmp/logs
+          cp "$GITHUB_WORKSPACE"/ci-out/ci.log . 2>/dev/null || echo "no log" > ci.log
+          cp "$GITHUB_WORKSPACE"/ci-out/go.mod "$GITHUB_WORKSPACE"/ci-out/go.sum . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/ci-out/SHA256SUMS . 2>/dev/null || true
+          printf 'run %s\ncommit %s\nref %s\nresult %s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "$GITHUB_REF" "${{ steps.build.outcome }}" > STATUS
+          git init -q -b ci-logs
+          git config user.name f-ui-ci
+          git config user.email f-ui-ci@users.noreply.github.com
+          git add -A
+          git commit -q -m "CI $GITHUB_RUN_ID: ${{ steps.build.outcome }} for ${GITHUB_SHA:0:7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-logs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f-ui
+          path: |
+            ci-out/f-ui-linux-*.tar.gz
+            ci-out/SHA256SUMS
+          if-no-files-found: ignore
+
+      # Every successful build of main (or a v* tag) refreshes the release
+      # named after config/version, so there is always something to install.
+      - name: Release
+        if: steps.build.outcome == 'success' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v$(cat src/config/version)"
+          FILES="ci-out/f-ui-linux-amd64.tar.gz ci-out/f-ui-linux-arm64.tar.gz ci-out/SHA256SUMS src/f-ui-install.sh"
+          if gh release view "$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$V" $FILES --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$V" $FILES --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "F-UI $V" \
+              --notes "F-UI $V: S-UI 1.6.10 with mieru, Sudoku, CottenDNS and Soar. Install: bash f-ui-install.sh"
+          fi
