@@ -31,6 +31,10 @@ import (
 
 const TypeTrustTunnel = "trusttunnel"
 
+// nextProtoH3 is HTTP/3's ALPN name (http3.NextProtoH3), written out so this
+// package does not need the QUIC code to build.
+const nextProtoH3 = "h3"
+
 // InboundOptions matches hiddify-sing-box's TrustTunnel inbound, plus two
 // settings for clients only: the panel reads them when it writes links and
 // subscriptions, and the server ignores them.
@@ -121,19 +125,28 @@ func (h *Inbound) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 		udpConn     net.PacketConn
 		err         error
 	)
-	if common.Contains(h.network, N.NetworkTCP) {
-		// TrustTunnel clients ask for h2; offer it as sing-box's naive does,
-		// keeping any protocols the TLS setting already lists. HTTP/3 gets its
-		// own copy of the config with h3.
-		if protos := h.tlsConfig.NextProtos(); !common.Contains(protos, http2.NextProtoTLS) {
-			h.tlsConfig.SetNextProtos(append([]string{http2.NextProtoTLS}, protos...))
-		}
+	tcp := common.Contains(h.network, N.NetworkTCP)
+	udp := common.Contains(h.network, N.NetworkUDP)
+	// TrustTunnel clients ask for h2 over TCP and h3 over QUIC. sing-box's TLS
+	// server answers every handshake from this config (the copy the HTTP/3
+	// server makes is not the one used), so one list names both, as sing-box's
+	// naive does, keeping any protocols the TLS setting already lists. Each
+	// client gets the one it asks for.
+	protos := h.tlsConfig.NextProtos()
+	if tcp && !common.Contains(protos, http2.NextProtoTLS) {
+		protos = append([]string{http2.NextProtoTLS}, protos...)
+	}
+	if udp && !common.Contains(protos, nextProtoH3) {
+		protos = append(protos, nextProtoH3)
+	}
+	h.tlsConfig.SetNextProtos(protos)
+	if tcp {
 		tcpListener, err = h.listener.ListenTCP()
 		if err != nil {
 			return err
 		}
 	}
-	if common.Contains(h.network, N.NetworkUDP) {
+	if udp {
 		udpConn, err = h.listener.ListenUDP()
 		if err != nil {
 			_ = common.Close(tcpListener)
