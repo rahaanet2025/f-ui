@@ -39,7 +39,12 @@ cd "$ROOT/src"
 TAGS=$(tags_for fui)
 LDF=$(ldflags_for fui)
 
-run "go mod tidy" go mod tidy || finish
+# the module proxy and the checksum database fail now and then: try again
+for try in 1 2 3; do
+  run "go mod tidy" go mod tidy && break
+  [[ $try == 3 ]] && finish
+  STATUS=0; sleep 30
+done
 cp go.mod go.sum "$OUT/"
 
 run "frontend npm ci" bash -c "cd frontend && npm ci --no-audit --no-fund" || finish
