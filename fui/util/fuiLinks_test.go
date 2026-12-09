@@ -6,6 +6,9 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+
+	mierupb "github.com/enfein/mieru/v3/pkg/appctl/appctlpb"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestMieruLink(t *testing.T) {
@@ -94,5 +97,47 @@ func TestFuiOutAndFix(t *testing.T) {
 	FuiFixOutbound(soar)
 	if soar["server"] != nil || soar["server_port"] != nil {
 		t.Fatal("soar kept a server")
+	}
+}
+
+func TestMieruTrafficPattern(t *testing.T) {
+	inbound := map[string]interface{}{
+		"listen_port": float64(28400),
+		"protocol":    "TCP",
+		"trafficPattern": map[string]interface{}{
+			"seed":       float64(7),
+			"nonce":      map[string]interface{}{"type": "NONCE_TYPE_PRINTABLE", "minLen": float64(6), "maxLen": float64(8)},
+			"lowEntropy": map[string]interface{}{"mode": "LOW_ENTROPY_MODE_48", "maskRotation": "LOW_ENTROPY_MASK_ROTATE_RIGHT_7"},
+		},
+	}
+	user := map[string]interface{}{"username": "ali", "password": "secret"}
+	links := mieruLink(user, inbound, []map[string]interface{}{{"server": "de.example.com", "remark": "m"}})
+	if len(links) != 1 {
+		t.Fatalf("links = %v", links)
+	}
+	u, err := url.Parse(links[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := base64.StdEncoding.DecodeString(u.Query().Get("traffic-pattern"))
+	if err != nil || len(raw) == 0 {
+		t.Fatalf("traffic-pattern = %q (%v)", u.Query().Get("traffic-pattern"), err)
+	}
+	pattern := &mierupb.TrafficPattern{}
+	if err := proto.Unmarshal(raw, pattern); err != nil {
+		t.Fatal(err)
+	}
+	if pattern.GetSeed() != 7 || pattern.GetNonce().GetType() != mierupb.NonceType_NONCE_TYPE_PRINTABLE ||
+		pattern.GetLowEntropy().GetMode() != mierupb.LowEntropyMode_LOW_ENTROPY_MODE_48 {
+		t.Errorf("pattern = %v", pattern)
+	}
+
+	// no pattern, or one mieru refuses: no parameter, and the link still works
+	for _, tp := range []interface{}{nil, map[string]interface{}{}, map[string]interface{}{"nonce": map[string]interface{}{"maxLen": float64(99)}}} {
+		inbound["trafficPattern"] = tp
+		links = mieruLink(user, inbound, []map[string]interface{}{{"server": "de.example.com"}})
+		if len(links) != 1 || strings.Contains(links[0], "traffic-pattern") {
+			t.Errorf("pattern %v gave %v", tp, links)
+		}
 	}
 }
