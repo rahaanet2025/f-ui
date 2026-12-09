@@ -24,7 +24,9 @@ import (
 	mieruconstant "github.com/enfein/mieru/v3/apis/constant"
 	mierumodel "github.com/enfein/mieru/v3/apis/model"
 	mieruserver "github.com/enfein/mieru/v3/apis/server"
+	mierutraffic "github.com/enfein/mieru/v3/apis/trafficpattern"
 	mierupb "github.com/enfein/mieru/v3/pkg/appctl/appctlpb"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -303,7 +305,29 @@ func buildServerConfig(options InboundOptions) (*mieruserver.ServerConfig, error
 			config.ListenIPAddress = proto.String(addr.String())
 		}
 	}
+	pattern, err := ParseTrafficPattern(options.TrafficPattern)
+	if err != nil {
+		return nil, err
+	}
+	config.TrafficPattern = pattern
 	return &mieruserver.ServerConfig{Config: config}, nil
+}
+
+// ParseTrafficPattern reads a trafficPattern object written in mieru's own
+// JSON and checks it with mieru's rules. Empty means none.
+func ParseTrafficPattern(raw []byte) (*mierupb.TrafficPattern, error) {
+	text := strings.TrimSpace(string(raw))
+	if text == "" || text == "null" || text == "{}" {
+		return nil, nil
+	}
+	pattern := &mierupb.TrafficPattern{}
+	if err := protojson.Unmarshal([]byte(text), pattern); err != nil {
+		return nil, E.Cause(err, "traffic pattern")
+	}
+	if err := mierutraffic.Validate(pattern); err != nil {
+		return nil, E.Cause(err, "traffic pattern")
+	}
+	return pattern, nil
 }
 
 func transportProtocol(transport string) *mierupb.TransportProtocol {
