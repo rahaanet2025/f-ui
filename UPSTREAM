@@ -5,6 +5,9 @@ FRONTEND_REPO=https://github.com/alireza0/s-ui-frontend.git
 FRONTEND_COMMIT=9ea19cdf28bfffc5665536cee7b117d9687c9c7e
 HSB_REPO=https://github.com/hiddify/hiddify-sing-box.git
 HSB_COMMIT=5b036076048b07112ed03c681ef3a65e6fceb281
+# TrustTunnel: Hiddify's branch of sing-trusttunnel, the code the Hiddify app runs
+TT_REPO=https://github.com/hiddify/sing-trusttunnel.git
+TT_COMMIT=0df38281ad32888d30444dc824e5b08772f673c6
 COTTEN_REPO=https://github.com/WhiteDNS/CottenDNS.git
 COTTEN_COMMIT=ac8e86ed83a5006ab320468daaebe759d9574da6
 # Inter, the panel's Latin typeface (SIL OFL 1.1), from the Fontsource package

@@ -1,0 +1,132 @@
+--- a/core/register.go
++++ b/core/register.go
+@@ -9,2 +9,3 @@ import (
+ 	fuiMTProto "github.com/alireza0/s-ui/core/protocol/mtproto"
++	fuiTrustTunnel "github.com/alireza0/s-ui/core/protocol/trusttunnel"
+ 	suiShadowsocks "github.com/alireza0/s-ui/core/protocol/shadowsocks"
+@@ -96,2 +97,3 @@ func InboundRegistry() *inbound.Registry {
+ 	fuiMTProto.RegisterInbound(registry)
++	fuiTrustTunnel.RegisterInbound(registry)
+ 
+--- a/core/register_test.go
++++ b/core/register_test.go
+@@ -30,3 +30,3 @@ func TestInboundRegistry(t *testing.T) {
+ 		// F-UI
+-		"mieru", "sudoku", "cottendns", "soar", "mtproto",
++		"mieru", "sudoku", "cottendns", "soar", "mtproto", "trusttunnel",
+ 	)
+--- a/frontend/src/layouts/modals/Inbound.vue
++++ b/frontend/src/layouts/modals/Inbound.vue
+@@ -153,2 +153,6 @@
+               />
++              <TrustTunnel
++                v-if="inbound.type == inTypes.TrustTunnel"
++                :data="inbound"
++              />
+               <Transport
+@@ -283,2 +287,3 @@ import DnsTunnel from '@/components/protocols/DnsTunnel.vue'
+ import MTProto from '@/components/protocols/MTProto.vue'
++import TrustTunnel from '@/components/protocols/TrustTunnel.vue'
+ import Data from '@/store/modules/data'
+@@ -290,3 +295,3 @@ export default {
+     AnyTls, Transport, AddrVue, OutJsonVue, Dial, Snell, Cloudflared,
+-    Mieru, Sudoku, DnsTunnel, MTProto,
++    Mieru, Sudoku, DnsTunnel, MTProto, TrustTunnel,
+   },
+@@ -306,3 +311,3 @@ export default {
+       inTypes: InTypes,
+-      inboundWithUsers: ['mixed', 'socks', 'http', 'shadowsocks', 'vmess', 'trojan', 'naive', 'hysteria', 'shadowtls', 'tuic', 'hysteria2', 'vless', 'anytls', 'snell', 'mieru', 'sudoku', 'cottendns', 'soar', 'mtproto'],
++      inboundWithUsers: ['mixed', 'socks', 'http', 'shadowsocks', 'vmess', 'trojan', 'naive', 'hysteria', 'shadowtls', 'tuic', 'hysteria2', 'vless', 'anytls', 'snell', 'mieru', 'sudoku', 'cottendns', 'soar', 'mtproto', 'trusttunnel'],
+       initUsers: {
+@@ -331,2 +336,3 @@ export default {
+         InTypes.MTProto,
++        InTypes.TrustTunnel,
+       ],
+@@ -342,2 +348,3 @@ export default {
+         InTypes.AnyTls,
++        InTypes.TrustTunnel,
+       ],
+@@ -349,3 +356,3 @@ export default {
+       ],
+-      OnlyTLS: [InTypes.Hysteria, InTypes.Hysteria2, InTypes.TUIC, InTypes.Naive, InTypes.AnyTls ],
++      OnlyTLS: [InTypes.Hysteria, InTypes.Hysteria2, InTypes.TUIC, InTypes.Naive, InTypes.AnyTls, InTypes.TrustTunnel ],
+       // tun brings its own interface options; cloudflared dials out to the
+--- a/frontend/src/types/clients.ts
++++ b/frontend/src/types/clients.ts
+@@ -111,2 +111,3 @@ export function shuffleConfigs(configs: Config, key?: string) {
+       case "mieru":
++      case "trusttunnel":
+         configs[k].password = RandomUtil.randomSeq(16)
+@@ -205,2 +206,6 @@ export function randomConfigs(user: string): Config {
+     },
++    trusttunnel: {
++      username: user,
++      password: RandomUtil.randomSeq(16),
++    },
+   }
+--- a/frontend/src/types/inbounds.ts
++++ b/frontend/src/types/inbounds.ts
+@@ -34,2 +34,3 @@ export const InTypes = {
+   MTProto: 'mtproto',
++  TrustTunnel: 'trusttunnel',
+ }
+@@ -226,2 +227,4 @@ export interface Mieru extends InboundBasics {
+   users?: MieruUser[]
++  // mieru's own trafficPattern object (docs/traffic-pattern.md)
++  trafficPattern?: Record<string, unknown>
+ }
+@@ -235,2 +238,3 @@ export interface Sudoku extends InboundBasics {
+   custom_table?: string
++  custom_tables?: string[]
+   disable_http_mask?: boolean
+@@ -265,2 +269,9 @@ export interface MTProto extends InboundBasics {
+ }
++export interface TrustTunnel extends InboundBasics {
++  network?: 'tcp' | 'udp'
++  quic_congestion_control?: string
++  // for clients only: links and subscriptions read them, the server does not
++  client_http3?: boolean
++  client_anti_dpi?: boolean
++}
+ export type Redirect = InboundBasics
+@@ -296,2 +307,3 @@ type InterfaceMap = {
+   mtproto: MTProto
++  trusttunnel: TrustTunnel
+ }
+@@ -328,2 +340,3 @@ const defaultValues: Record<InType, Inbound> = {
+   mtproto: <MTProto>{ type: InTypes.MTProto, domain: '' },
++  trusttunnel: <TrustTunnel>{ type: InTypes.TrustTunnel, tls_id: 0 },
+ }
+--- a/service/inbounds.go
++++ b/service/inbounds.go
+@@ -265,3 +265,3 @@ func (s *InboundService) hasUser(inboundType string) bool {
+ 	switch inboundType {
+-	case "mixed", "socks", "http", "shadowsocks", "vmess", "trojan", "naive", "hysteria", "shadowtls", "tuic", "hysteria2", "vless", "anytls", "snell", "mieru", "mtproto":
++	case "mixed", "socks", "http", "shadowsocks", "vmess", "trojan", "naive", "hysteria", "shadowtls", "tuic", "hysteria2", "vless", "anytls", "snell", "mieru", "mtproto", "trusttunnel":
+ 		return true
+--- a/sub/clashService.go
++++ b/sub/clashService.go
+@@ -127,3 +127,3 @@ func (s *ClashService) ConvertToClashMeta(outbounds *[]map[string]interface{}, b
+ 		switch t {
+-		case "mieru", "sudoku", "masterdns", "soar", "cottendns", "mtproto":
++		case "mieru", "sudoku", "masterdns", "soar", "cottendns", "mtproto", "trusttunnel":
+ 			continue
+--- a/util/genLink.go
++++ b/util/genLink.go
+@@ -14,3 +14,3 @@ import (
+ 
+-var InboundTypeWithLink = []string{"socks", "http", "mixed", "shadowsocks", "naive", "hysteria", "hysteria2", "anytls", "tuic", "vless", "trojan", "vmess", "mieru", "cottendns", "soar", "mtproto"}
++var InboundTypeWithLink = []string{"socks", "http", "mixed", "shadowsocks", "naive", "hysteria", "hysteria2", "anytls", "tuic", "vless", "trojan", "vmess", "mieru", "cottendns", "soar", "mtproto", "trusttunnel"}
+ 
+@@ -123,2 +123,4 @@ func LinkGenerator(clientConfig json.RawMessage, i *model.Inbound, hostname stri
+ 		return mtprotoLink(userConfig["mtproto"], *inbound, Addrs)
++	case "trusttunnel":
++		return trustTunnelLink(userConfig["trusttunnel"], *inbound, Addrs)
+ 	}
+--- a/util/outJson.go
++++ b/util/outJson.go
+@@ -67,2 +67,4 @@ func FillOutJson(i *model.Inbound, hostname string) error {
+ 		fuiOut(&outJson, i.Type, *inbound)
++	case "trusttunnel":
++		TrustTunnelOut(&outJson, *inbound)
+ 	default:
