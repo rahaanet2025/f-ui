@@ -3,8 +3,8 @@
 # F-UI
 
 **F-UI is a web panel for running a proxy server.** It is [S-UI](https://github.com/alireza0/s-ui) — the
-sing-box panel by **alireza0** — with five more protocols built in (**mieru**, **Sudoku**,
-**CottenDNS**, **Soar** and a **Telegram proxy**), Iran routing rules in the core, a page of their
+sing-box panel by **alireza0** — with six more protocols built in (**mieru**, **Sudoku**,
+**TrustTunnel**, **CottenDNS**, **Soar** and a **Telegram proxy**), Iran routing rules in the core, a page of their
 own for every client, a redesigned interface, and an installer that can take over an existing S-UI
 server without losing anything.
 
@@ -31,8 +31,9 @@ F-UI exists because of other people's work. Thank you to:
 |---|---|---|---|
 | [S-UI](https://github.com/alireza0/s-ui) and [s-ui-frontend](https://github.com/alireza0/s-ui-frontend) | **alireza0** | The whole panel: backend, database, subscriptions, interface. F-UI is S-UI 1.6.10 with additions. | GPL-3.0 |
 | [sing-box](https://github.com/SagerNet/sing-box) | SagerNet | The proxy core inside the panel | GPL-3.0 |
-| [hiddify-sing-box](https://github.com/hiddify/hiddify-sing-box), [Hiddify app](https://github.com/hiddify/hiddify-app), [ray2sing](https://github.com/hiddify/ray2sing) | Hiddify | The Sudoku implementation (the same code the Hiddify app runs), and the link formats F-UI writes | GPL-3.0 |
+| [hiddify-sing-box](https://github.com/hiddify/hiddify-sing-box), [Hiddify app](https://github.com/hiddify/hiddify-app), [ray2sing](https://github.com/hiddify/ray2sing) | Hiddify | The Sudoku implementation and the TrustTunnel inbound (the same code the Hiddify app runs), and the link formats F-UI writes | GPL-3.0 |
 | [mieru](https://github.com/enfein/mieru) | enfein | The mieru server | GPL-3.0 |
+| [sing-trusttunnel](https://github.com/xchacha20-poly1305/sing-trusttunnel) ([Hiddify's branch](https://github.com/hiddify/sing-trusttunnel)) | xchacha20-poly1305, Hiddify | The TrustTunnel server (built in from source); the protocol is [TrustTunnel](https://github.com/TrustTunnel/TrustTunnel)'s | GPL-3.0 |
 | [CottenDNS](https://github.com/WhiteDNS/CottenDNS) | WhiteDNS | The CottenDNS server (included in `third_party/cottendns`) | MIT |
 | [Soar](https://github.com/getlantern/soar) | Lantern | The Soar server | Apache-2.0 |
 | [mtg](https://github.com/9seconds/mtg) | 9seconds | The Telegram proxy (MTProto with fake TLS) | MIT |
@@ -50,15 +51,25 @@ here, not to them.
 
 ## What F-UI adds
 
-### Five protocols
+### Six protocols
 
 | Protocol | What it is | Why it helps | Needs a domain? | How clients connect |
 |---|---|---|---|---|
-| **mieru** | An encrypted TCP/UDP proxy that does not use TLS | Nothing looks like TLS or a known protocol, so TLS-based blocking does not apply. Every client gets its own login, so traffic is counted per client. Can listen on a port range. | No | `mierus://` link |
-| **Sudoku** | A proxy that shapes its bytes to look like low-entropy text, with an optional HTTP mask | Defeats filters that flag random-looking (encrypted) traffic. A fallback address sends anything that is not Sudoku to a real website, so active probes see an ordinary server. | No | JSON subscription |
+| **mieru** | An encrypted TCP/UDP proxy that does not use TLS | Nothing looks like TLS or a known protocol, so TLS-based blocking does not apply. Every client gets its own login, so traffic is counted per client. Can listen on a port range. An optional traffic pattern (low entropy, printable nonces, padding, TCP splitting) changes how its packets look. | No | `mierus://` link |
+| **Sudoku** | A proxy that shapes its bytes to look like low-entropy text, with an optional HTTP mask | Defeats filters that flag random-looking (encrypted) traffic. A fallback address sends anything that is not Sudoku to a real website, so active probes see an ordinary server. Custom byte layouts change its fingerprint. | No | JSON subscription |
+| **TrustTunnel** | TCP and UDP carried inside ordinary HTTPS requests (HTTP/2 over TCP or HTTP/3 over QUIC) to your own domain | On the wire it is a browser-like HTTPS session to your site, with no proxy protocol inside TLS to spot. Without a login a visitor gets an ordinary refusal. Every client gets its own login, so traffic is counted per client. | Yes (a certificate for a domain pointing at the server) | `tt://` link (TrustTunnel apps); JSON subscription (Hiddify) |
 | **CottenDNS** | A DNS tunnel: traffic travels inside DNS queries through public resolvers | Works when almost everything except DNS is blocked. Speaks the MasterDnsVPN protocol, so the Hiddify app's `masterdns` client connects to it. AES-256-GCM, up to 8 tunnel domains. | Yes (a delegated subdomain) | `masterdns://` link |
 | **Soar** | A DNS tunnel with a pinned Ed25519 server key | Same use as CottenDNS; clients verify the server's key, and the app can find working resolvers in your country itself. | Yes (a delegated subdomain) | `soar://` link |
 | **Telegram proxy** | MTProto with fake TLS, served by mtg inside the core | Telegram works without any VPN app: the link opens in Telegram itself. The connection looks like HTTPS to a website you choose; anyone without a valid secret (a browser, a scanner, a censor's probe) is handed to that real website. TLS record sizes and traffic timing imitate a real web server, and replayed handshakes are refused. Every client gets its own secret, so traffic is counted per client. | Recommended (your own, pointing at the server) | `https://t.me/proxy` link, opened in Telegram |
+
+### Light on the server
+
+F-UI stays one program with one sing-box core, like S-UI. A protocol costs nothing until an inbound
+uses it: nothing listens and nothing runs in the background for protocols you do not use. The added
+protocols are built from source into the same program and share the code sing-box already carries
+(TrustTunnel uses the same QUIC and HTTP/2 code as Hysteria2 and naive), so the download and memory
+use stay close to S-UI's. Options that cost bandwidth say so where you set them (mieru's low entropy
+adds 15–100 %, and only for clients that ask for it).
 
 ### Iranian sites in the core
 
@@ -159,13 +170,13 @@ The installer uses an archive placed next to it instead of downloading one.
 | `bash f-ui-install.sh --masterdns-behind` | Move MasterDnsVPN from port 53 to `127.0.0.1:5300` |
 | `bash f-ui-install.sh --rollback` | Stop F-UI, start S-UI again, put MasterDnsVPN back on port 53 |
 | `bash f-ui-install.sh --uninstall` | Remove F-UI (S-UI and its database are left alone) |
-| `bash f-ui-install.sh --version=v1.6.10.3` | Install a specific release |
+| `bash f-ui-install.sh --version=v1.6.10.4` | Install a specific release |
 
 ---
 
 ## Set up the new protocols
 
-All five are added from **Inbounds → Add → Type**. After saving, attach clients to the inbound
+All six are added from **Inbounds → Add → Type**. After saving, attach clients to the inbound
 (in the inbound's **Clients** field, or from the client's own page). Each client's links and
 subscriptions then include it.
 
@@ -183,6 +194,19 @@ subscriptions then include it.
 Every client gets its own mieru username (the client's name) and password, shown on the client's
 **Config** tab.
 
+**Traffic pattern (optional, in the collapsed section of the mieru form).** It changes how mieru's
+packets look, against filters that flag random-looking data. Leave fields empty and mieru picks them;
+set a **Seed** to make its picks the same on every restart.
+
+- **Nonce:** `Printable text` makes the start of each packet look like ASCII. Costs nothing.
+- **Max middle / end padding** and **Split TCP packets:** change packet sizes and timing. Almost free;
+  splitting adds a little delay.
+- **Low entropy:** hides the encrypted data among padding bits, so it no longer looks random. It costs
+  bandwidth (+15 % at 56/64 up to +100 % at 32/64), and the server uses it only for clients that use
+  it too: the mieru app does (the `mierus://` link carries the pattern), Hiddify does not yet.
+
+Client and server do not need the same pattern; Hiddify clients keep working whatever you set here.
+
 ### Sudoku
 
 1. **Type:** Sudoku. A random **Key** is generated; every client of this inbound uses it.
@@ -193,9 +217,31 @@ Every client gets its own mieru username (the client's name) and password, shown
    auto unless your network needs a specific one.
 6. **Fallback address** (recommended), for example `127.0.0.1:80` or a website's address: any
    connection that is not Sudoku is sent there, so scanners see a normal web server.
-7. Attach clients, save, and open the port.
+7. **Custom byte layouts** (optional, shown for the entropy traffic looks): 8 letters with two `x`,
+   two `p` and four `v`, for example `xpxvvpvv`, or press the dice. Several, separated by commas,
+   are used in turn. They change Sudoku's fingerprint; clients get them through the JSON subscription,
+   and the server still accepts the default layout while clients refresh.
+8. Attach clients, save, and open the port.
 
 Sudoku has no share link format yet, so clients get it through the **JSON subscription**.
+
+### TrustTunnel
+
+TrustTunnel needs a real certificate for a domain that points at this server, like any HTTPS site.
+
+1. Under **TLS**, add a setting for your domain (for example `vpn.example.com`) with its certificate,
+   or use the ACME option to get one from Let's Encrypt.
+2. **Type:** TrustTunnel. Port **443** is the least suspicious.
+3. **Listen on:** `TCP and UDP` (default), `TCP only (HTTP/2)` or `UDP only (HTTP/3)`. Where UDP is
+   throttled, TCP is the safe choice; **Clients use HTTP/3** decides which one the links ask for.
+4. **HTTP/3 congestion control:** BBR (default) suits most links; Cubic or Reno are gentler.
+5. **Anti-DPI in TrustTunnel apps** (optional): asks the TrustTunnel apps to split their TLS hello.
+6. Choose the TLS setting from step 1, attach clients, save, and open the port
+   (`ufw allow 443/tcp` and `ufw allow 443/udp`).
+
+Each client gets its own login (the client's name and a password, on its **Config** tab). The
+TrustTunnel apps (Android, iPhone, macOS and Windows; a command-line client on Linux) import the
+`tt://` link from the client's page; the Hiddify app gets TrustTunnel from the JSON subscription.
 
 ### DNS records for CottenDNS and Soar
 
@@ -301,12 +347,13 @@ rules; Happ gets them as a routing profile; in other apps use their own Iran rou
   or send the client their subscription link: opened in a browser it shows the page, with one-tap
   import buttons, QR codes, the Telegram proxy and instructions for every system.
 - **Subscription (recommended):** copy the client's **JSON subscription** link from the client's
-  QR code dialog (the QR icon in the Clients list) and add it in Hiddify (**+** → paste). It carries every protocol, including Sudoku.
+  QR code dialog (the QR icon in the Clients list) and add it in Hiddify (**+** → paste). It carries every protocol, including Sudoku and TrustTunnel.
   After changing inbounds, refresh the profile in Hiddify.
 - **Single links:** each client's page lists a `mierus://`, `masterdns://` or `soar://` link per
-  inbound. Copy one into Hiddify.
-- The normal (base64) subscription carries mieru, CottenDNS and Soar links. The Clash subscription
-  skips the new protocols, because Clash has no equivalent outbounds.
+  inbound. Copy one into Hiddify. TrustTunnel's `tt://` link is for the TrustTunnel apps.
+- The normal (base64) subscription carries mieru, TrustTunnel, CottenDNS and Soar links (apps skip
+  the ones they cannot read). The Clash subscription skips the new protocols, because Clash has no
+  equivalent outbounds.
 
 DNS tunnels are much slower than the other protocols. Use them when the others are blocked.
 
@@ -318,7 +365,7 @@ DNS tunnels are much slower than the other protocols. Use them when the others a
   [latest release](../../releases/latest) and run `bash f-ui-install.sh`). The database is backed up first to
   `/usr/local/f-ui/db/f-ui.db.before-<version>`.
 - **Back up / restore:** **Home → Backup & Restore**. A backup from S-UI can be restored into F-UI;
-  it is upgraded automatically and every client gets a mieru login. The database being replaced is
+  it is upgraded automatically and every client gets mieru and TrustTunnel logins. The database being replaced is
   kept next to it as `f-ui.db.backup-<date>`.
 - **Roll back to S-UI:** `bash f-ui-install.sh --rollback`.
 
@@ -342,6 +389,9 @@ DNS tunnels are much slower than the other protocols. Use them when the others a
 | DNS tunnel connects but no traffic | Check the NS record with `dig NS c.example.com`, make sure the records are not proxied, and that TCP **and** UDP 53 are open. |
 | The panel's own update button finds nothing | Use the installer to update; releases may keep the same version number. |
 | Iran rules saved but not working | On **Rules**, check that both lists show a date. If not, press **Update lists now** and look at the error under it: the server must reach `raw.githubusercontent.com` or `cdn.jsdelivr.net`. |
+| TrustTunnel inbound will not save or start | It needs a TLS setting; choose one under **TLS** on the inbound. `journalctl -u f-ui -n 50` shows the reason if the certificate cannot be read. |
+| TrustTunnel app or Hiddify cannot connect | The certificate must be valid for the domain clients connect to (or turn on *insecure* in the TLS setting's client part for a self-signed one). For HTTP/3, UDP must be open on the port; switch **Listen on** to TCP if UDP is blocked. |
+| mieru: saving fails with `traffic pattern` | A value is out of range (nonce bytes 0–12, padding 0–255, pause 0–100 ms). Correct it or clear the field. |
 | Telegram proxy link does nothing | Open it on a device with Telegram installed. If Telegram shows the proxy as unavailable, check the port is open and the client is attached to the MTProto inbound; check the server's clock (fake TLS refuses clients whose time is far off). |
 
 Logs: `journalctl -u f-ui -n 100 --no-pager`.
@@ -355,18 +405,18 @@ pinned in [`UPSTREAM`](UPSTREAM):
 
 | Path | What |
 |---|---|
-| `UPSTREAM` | S-UI, S-UI frontend, hiddify-sing-box (Sudoku) and CottenDNS commits, and the Inter font package |
+| `UPSTREAM` | S-UI, S-UI frontend, hiddify-sing-box (Sudoku), Hiddify's sing-trusttunnel and CottenDNS commits, and the Inter font package |
 | `fui/` | Files F-UI adds or replaces, at their place in the tree |
 | `patches/*.patch` | F-UI's edits to upstream files, applied in name order |
 | `i18n/en.block`, `i18n/fa.block` | F-UI's interface strings in English and Persian |
-| `scripts/assemble.sh` | Fetches upstream, renames S-UI to F-UI, copies `fui/`, applies the patch |
+| `scripts/assemble.sh` | Fetches upstream, renames S-UI to F-UI, copies `fui/`, applies the patches |
 | `scripts/ci.sh` | Assembles, tests and builds for linux amd64 and arm64 |
 
 ```bash
 scripts/assemble.sh      # full source in ./src
 ```
 
-Every push to `main` builds on GitHub Actions. The build log is published on the
+Every push to `main` (and to `dev`, which builds and tests without releasing) builds on GitHub Actions. The build log is published on the
 [`ci-logs`](../../tree/ci-logs) branch (`ci.log`, `STATUS`), and every successful build refreshes the
 release named after the version with `f-ui-linux-amd64.tar.gz`, `f-ui-linux-arm64.tar.gz`,
 `SHA256SUMS` and `f-ui-install.sh`.
