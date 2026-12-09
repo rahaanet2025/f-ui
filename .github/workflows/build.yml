@@ -3,7 +3,7 @@ name: Build F-UI
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, dev]
     tags: ["v*"]
 
 permissions:
@@ -75,5 +75,5 @@ jobs:
             gh release upload "$V" $FILES --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$V" $FILES --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "F-UI $V" \
-              --notes "F-UI $V: S-UI 1.6.10 with mieru, Sudoku, CottenDNS and Soar. Install: bash f-ui-install.sh"
+              --notes "F-UI $V: S-UI 1.6.10 with mieru, Sudoku, TrustTunnel, CottenDNS, Soar and a Telegram proxy. Install: bash f-ui-install.sh"
           fi

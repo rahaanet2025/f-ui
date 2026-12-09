@@ -39,6 +39,23 @@
         />
       </v-col>
       <v-col
+        v-if="usesEntropy"
+        cols="12"
+        sm="6"
+        md="4"
+      >
+        <v-text-field
+          v-model="layouts"
+          :label="$t('fui.sudoku.layouts')"
+          placeholder="xpxvvpvv"
+          :error-messages="layoutError"
+          append-inner-icon="mdi-dice-multiple"
+          persistent-hint
+          :hint="$t('fui.sudoku.layoutsHint')"
+          @click:append-inner="newLayout"
+        />
+      </v-col>
+      <v-col
         cols="6"
         sm="3"
         md="4"
@@ -161,6 +178,42 @@ const tables = [
   { title: 'Up ASCII, down entropy', value: 'up_ascii_down_entropy' },
   { title: 'Up entropy, down ASCII', value: 'up_entropy_down_ascii' },
 ]
+
+// Custom byte layouts apply to the directions that use the entropy table.
+// Each is 8 symbols: 2 x, 2 p and 4 v. Several are tried in turn (rotation);
+// the server also accepts the default layout, so clients can move over
+// gradually. The JSON subscription gives clients the same list.
+const usesEntropy = computed(() => (data.value.table_type ?? 'prefer_ascii').includes('entropy'))
+
+function layoutOk(p: string) {
+  if (!/^[xpv]{8}$/.test(p)) return false
+  const count = (c: string) => p.split(c).length - 1
+  return count('x') == 2 && count('p') == 2 && count('v') == 4
+}
+
+const layouts = computed({
+  get: () => (data.value.custom_tables?.length ? data.value.custom_tables : data.value.custom_table ? [data.value.custom_table] : []).join(', '),
+  set: (v: string) => {
+    const list = (v ?? '').toLowerCase().split(/[\s,]+/).filter(p => p.length > 0)
+    delete data.value.custom_table
+    delete data.value.custom_tables
+    if (list.length == 1) data.value.custom_table = list[0]
+    else if (list.length > 1) data.value.custom_tables = list
+  },
+})
+
+const layoutError = computed(() =>
+  layouts.value.split(/[\s,]+/).filter(p => p.length > 0).every(layoutOk) ? '' : 'xpxvvpvv: 2 × x, 2 × p, 4 × v')
+
+function newLayout() {
+  const symbols = ['x', 'x', 'p', 'p', 'v', 'v', 'v', 'v']
+  for (let i = symbols.length - 1; i > 0; i--) {
+    const j = RandomUtil.randomInt(i + 1)
+    ;[symbols[i], symbols[j]] = [symbols[j], symbols[i]]
+  }
+  const current = layouts.value ? layouts.value + ', ' : ''
+  layouts.value = current + symbols.join('')
+}
 
 const paddingMin = computed({
   get: () => data.value.padding_min ?? 10,

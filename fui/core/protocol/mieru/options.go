@@ -6,6 +6,8 @@
 package mieru
 
 import (
+	"encoding/json"
+
 	"github.com/sagernet/sing-box/option"
 )
 
@@ -21,6 +23,11 @@ type InboundOptions struct {
 	PortRange    string        `json:"port_range,omitempty"`
 	PortBindings []PortBinding `json:"portBindings,omitempty"`
 	Multiplexing string        `json:"multiplexing,omitempty"`
+	// TrafficPattern is mieru's own trafficPattern object, in mieru's field
+	// names and enum strings (docs/traffic-pattern.md), so every option of
+	// the installed mieru works without F-UI knowing it. The server uses it
+	// for what it sends; links carry it so mieru clients use it too.
+	TrafficPattern json.RawMessage `json:"trafficPattern,omitempty"`
 }
 
 type PortBinding struct {

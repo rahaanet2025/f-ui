@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Assemble the F-UI source tree: S-UI and its frontend at pinned commits,
-# Hiddify's Sudoku transport, CottenDNS, then F-UI's files and patches.
+# Hiddify's Sudoku transport, TrustTunnel, CottenDNS, then F-UI's files and
+# patches.
 #
 #   scripts/assemble.sh [out-dir]      (default: ./src)
 #
@@ -30,6 +31,7 @@ fetch "$SUI_REPO" "$SUI_COMMIT" "$WORK/s-ui"
 fetch "$FRONTEND_REPO" "$FRONTEND_COMMIT" "$WORK/frontend"
 fetch "$HSB_REPO" "$HSB_COMMIT" "$WORK/hsb"
 fetch "$COTTEN_REPO" "$COTTEN_COMMIT" "$WORK/cotten"
+fetch "$TT_REPO" "$TT_COMMIT" "$WORK/tt"
 
 rm -rf "$OUT"
 mv "$WORK/s-ui" "$OUT"
@@ -44,6 +46,24 @@ find core/protocol/sudoku/transport -name '*_test.go' -delete
 grep -rl 'github.com/sagernet/sing-box/transport/sudoku' core/protocol/sudoku/transport \
   | xargs sed -i 's#github.com/sagernet/sing-box/transport/sudoku#github.com/alireza0/s-ui/core/protocol/sudoku/transport#g'
 cp "$WORK/hsb/protocol/sudoku/h_fallback.go" core/protocol/sudoku/fallback.go
+
+# --- TrustTunnel: Hiddify's sing-trusttunnel (GPL-3.0), built in as a package
+# like Sudoku's transport, so it uses the QUIC and HTTP/2 code F-UI already
+# carries and adds no modules. Its go.mod (newer QUIC) is not used: the two
+# QUIC calls it makes are written back to the API of the sing-box F-UI follows.
+TT=core/protocol/trusttunnel/tt
+mkdir -p "$TT/tturl"
+for f in "$WORK"/tt/*.go; do case "$f" in *_test.go) ;; *) cp "$f" "$TT/" ;; esac; done
+for f in "$WORK"/tt/tturl/*.go; do case "$f" in *_test.go) ;; *) cp "$f" "$TT/tturl/" ;; esac; done
+cp "$WORK/tt/LICENSE" "$TT/LICENSE"
+echo "$TT_COMMIT" > "$TT/UPSTREAM_COMMIT"
+{ grep -rl 'github.com/xchacha20-poly1305/sing-trusttunnel' "$TT" || true; } \
+  | xargs -r sed -i 's#github.com/xchacha20-poly1305/sing-trusttunnel#github.com/alireza0/s-ui/core/protocol/trusttunnel/tt#g'
+if ! grep -q 'qtls.DialEarly(ctx, conn, tlsConfig, cfg, nil)' "$TT/quic.go" || ! grep -q '}, qtls.ListenOptions{})' "$TT/quic.go"; then
+  echo "TrustTunnel's quic.go changed upstream: check its QUIC calls against sing-quic" >&2
+  exit 1
+fi
+sed -i 's#qtls.DialEarly(ctx, conn, tlsConfig, cfg, nil)#qtls.DialEarly(ctx, conn, tlsConfig, cfg)#; s#}, qtls.ListenOptions{})#})#' "$TT/quic.go"
 
 # --- CottenDNS (MIT): only its server package is built
 mkdir -p third_party
@@ -78,7 +98,7 @@ cp "$WORK/inter/package/LICENSE" frontend/src/assets/Inter-LICENSE.txt
 
 # --- names: S-UI -> F-UI
 printf 'f-ui' > config/name
-printf '1.6.10.3' > config/version
+printf '1.6.10.4' > config/version
 sed -i 's#C:\\\\Program Files\\\\s-ui\\\\db#C:\\\\Program Files\\\\f-ui\\\\db#; s#/usr/local/s-ui/db#/usr/local/f-ui/db#' config/config.go
 sed -i "s#https://api.github.com/repos/alireza0/s-ui/releases/latest#https://api.github.com/repos/$FUI_REPO/releases/latest#" service/update.go
 sed -i "s#https://github.com/alireza0/s-ui/releases/download/#https://github.com/$FUI_REPO/releases/download/#" service/upgrade.go

@@ -1,16 +1,21 @@
 package util
 
 // F-UI: links and client configs for the protocols F-UI adds (mieru, Sudoku,
-// CottenDNS and Soar). The formats are the ones the Hiddify app reads
-// (hiddify/ray2sing): mierus://, masterdns:// and soar://. Sudoku has no link
-// format in any client, so it reaches clients through the JSON subscription.
+// CottenDNS and Soar; TrustTunnel's are in fuiTrustTunnel.go). The formats are
+// the ones the Hiddify app reads (hiddify/ray2sing): mierus://, masterdns://
+// and soar://. Sudoku has no link format in any client, so it reaches clients
+// through the JSON subscription.
 
 import (
 	"crypto/ed25519"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"net/url"
 	"strings"
+
+	fuiMieru "github.com/alireza0/s-ui/core/protocol/mieru"
+	"google.golang.org/protobuf/proto"
 )
 
 func fuiString(m map[string]interface{}, key string) string {
@@ -71,6 +76,31 @@ func mieruBindings(inbound map[string]interface{}) (protocols []string, ports []
 	return
 }
 
+// mieruTrafficPattern encodes the inbound's traffic pattern the way mieru's
+// own links carry it (base64 of the protobuf, as `mita export
+// traffic-pattern` prints it). mieru clients then shape what they send the
+// same way; client and server patterns need not match, so clients that do not
+// read it (Hiddify) still connect.
+func mieruTrafficPattern(inbound map[string]interface{}) string {
+	raw, ok := inbound["trafficPattern"]
+	if !ok || raw == nil {
+		return ""
+	}
+	text, err := json.Marshal(raw)
+	if err != nil {
+		return ""
+	}
+	pattern, err := fuiMieru.ParseTrafficPattern(text)
+	if err != nil || pattern == nil {
+		return ""
+	}
+	encoded, err := proto.Marshal(pattern)
+	if err != nil || len(encoded) == 0 {
+		return ""
+	}
+	return base64.StdEncoding.EncodeToString(encoded)
+}
+
 func mieruMultiplexing(inbound map[string]interface{}) string {
 	level := strings.ToUpper(fuiString(inbound, "multiplexing"))
 	switch level {
@@ -112,6 +142,9 @@ func mieruLink(user map[string]interface{}, inbound map[string]interface{}, addr
 		params.Set("profile", remark)
 		if m := mieruMultiplexing(inbound); m != "" {
 			params.Set("multiplexing", m)
+		}
+		if tp := mieruTrafficPattern(inbound); tp != "" {
+			params.Set("traffic-pattern", tp)
 		}
 		u := url.URL{
 			Scheme:   "mierus",
