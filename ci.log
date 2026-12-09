@@ -1,0 +1,414 @@
+===== assemble
+assembled F-UI in /home/runner/work/f-ui/f-ui/src
+----- ok: assemble (5s)
+===== go mod tidy
+go: downloading github.com/op/go-logging v0.0.0-20160315200505-970db520ece7
+go: downloading github.com/shirou/gopsutil/v4 v4.26.11
+go: downloading golang.org/x/term v0.48.0
+go: downloading github.com/sagernet/sing-box v1.14.7
+go: downloading github.com/sagernet/sing v0.9.7-0.20261130041537-fdbcdfd4788f
+go: downloading github.com/anytls/sing-anytls v0.0.13
+go: downloading github.com/gin-contrib/sessions v1.1.4
+go: downloading github.com/gin-gonic/gin v1.12.0
+go: downloading github.com/getlantern/soar v0.2.4
+go: downloading github.com/miekg/dns v1.1.74
+go: downloading github.com/sagernet/sing-quic v0.7.2-0.20261130061349-ffca1ff8aeb0
+go: downloading github.com/enfein/mieru/v3 v3.38.2
+go: downloading google.golang.org/protobuf v1.36.12
+go: downloading github.com/9seconds/mtg/v2 v2.3.0
+go: downloading github.com/sagernet/sing-shadowsocks v0.2.9
+go: downloading github.com/sagernet/sing-mux v0.3.10-0.20261130041420-bc4e03cf6f04
+go: downloading github.com/sagernet/sing-snell v0.0.0-20261130040758-408285b2f496
+go: downloading gorm.io/gorm v1.31.2
+go: downloading gorm.io/driver/sqlite v1.6.0
+go: downloading filippo.io/edwards25519 v1.2.0
+go: downloading golang.org/x/crypto v0.59.0
+go: downloading golang.org/x/net v0.63.0
+go: downloading github.com/gobwas/ws v1.4.0
+go: downloading github.com/gofrs/uuid/v5 v5.5.1
+go: downloading github.com/sagernet/sing-vmess v0.2.9-0.20261130040717-f97239c0f17e
+go: downloading github.com/sagernet/quic-go v0.61.0-sing-box-mod.16
+go: downloading github.com/go-chi/chi/v5 v5.5.0
+go: downloading github.com/robfig/cron/v3 v3.0.1
+go: downloading github.com/sagernet/sing-tun v0.9.7-0.20261130044644-dcdf1d3ba7de
+go: downloading github.com/gin-contrib/gzip v1.2.10
+go: downloading github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
+go: downloading gopkg.in/yaml.v3 v3.0.1
+go: downloading github.com/refraction-networking/utls v1.8.2
+go: downloading golang.zx2c4.com/wireguard/wgctrl v0.0.0-20241231184526-a9ab2273dd10
+go: downloading golang.org/x/sys v0.50.0
+go: downloading github.com/power-devops/perfstat v0.0.0-20260916203055-22a1a467d9f0
+go: downloading github.com/sagernet/sing-usbip v0.0.0-20260817040617-28bd42667eca
+go: downloading go4.org/netipx v0.0.0-20231129151722-fdeea329fbba
+go: downloading github.com/database64128/tfo-go/v2 v2.4.2
+go: downloading github.com/vishvananda/netns v0.0.5
+go: downloading github.com/caddyserver/certmagic v0.25.6
+go: downloading github.com/libdns/acmedns v0.5.0
+go: downloading github.com/libdns/alidns v1.0.7
+go: downloading github.com/libdns/cloudflare v0.2.2
+go: downloading github.com/metacubex/utls v1.9.0-alpha.1
+go: downloading github.com/mholt/acmez/v3 v3.1.7
+go: downloading github.com/sagernet/fswatch v0.1.2
+go: downloading go.uber.org/zap v1.28.0
+go: downloading github.com/logrusorgru/aurora v2.0.3+incompatible
+go: downloading github.com/gorilla/context v1.1.2
+go: downloading github.com/gorilla/sessions v1.4.0
+go: downloading github.com/gin-contrib/sse v1.1.2
+go: downloading github.com/mattn/go-isatty v0.0.24
+go: downloading github.com/quic-go/quic-go v0.60.0
+go: downloading go.mongodb.org/mongo-driver/v2 v2.8.2
+go: downloading github.com/stretchr/testify v1.12.1
+go: downloading golang.org/x/sync v0.25.0
+go: downloading github.com/libp2p/go-nat v1.0.1-0.20250821073202-01afc089f138
+go: downloading github.com/google/go-cmp v0.7.0
+go: downloading github.com/OneOfOne/xxhash v1.2.8
+go: downloading github.com/tylertreat/BoomFilters v0.0.0-20251117164519-53813c36cc1b
+go: downloading github.com/rs/zerolog v1.35.0
+go: downloading github.com/panjf2000/ants/v2 v2.12.0
+go: downloading github.com/pires/go-proxyproto v0.8.1
+go: downloading github.com/yl2chen/cidranger v1.0.2
+go: downloading github.com/ncruces/go-dns v1.3.3
+go: downloading github.com/things-go/go-socks5 v0.1.0
+go: downloading github.com/jarcoal/httpmock v1.0.8
+go: downloading lukechampine.com/blake3 v1.4.1
+go: downloading github.com/hashicorp/yamux v0.1.2
+go: downloading github.com/sagernet/smux v1.5.50-sing-box-mod.1
+go: downloading github.com/mattn/go-sqlite3 v1.14.53
+go: downloading github.com/jinzhu/now v1.1.5
+go: downloading github.com/gobwas/httphead v0.1.0
+go: downloading github.com/gobwas/pool v0.2.1
+go: downloading github.com/sagernet/netlink v0.0.0-20261125120807-b006b90aa077
+go: downloading github.com/insomniacslk/dhcp v0.0.0-20260719225207-c76316d4aa82
+go: downloading golang.org/x/exp v0.0.0-20260410095643-746e56fc9e2f
+go: downloading github.com/godbus/dbus/v5 v5.2.4
+go: downloading github.com/sagernet/bbolt v0.0.0-20261124060517-2ab7bd6d2bff
+go: downloading github.com/go-chi/render v1.0.3
+go: downloading github.com/sagernet/cors v1.2.1
+go: downloading github.com/sagernet/ws v0.0.0-20231204124109-acfe8907c854
+go: downloading golang.org/x/mod v0.43.0
+go: downloading google.golang.org/grpc v1.83.2
+go: downloading github.com/sagernet/nftables v0.3.0-mod.4.0.20261114074246-0b310c3e010b
+go: downloading github.com/sagernet/sing-cloudflared v0.1.4-0.20261130041832-2a193a6e353e
+go: downloading github.com/sagernet/cronet-go/all v0.0.0-20261126083600-ccefd17767e7
+go: downloading github.com/sagernet/cronet-go v0.0.0-20261126083600-ccefd17767e7
+go: downloading github.com/sagernet/sing-openconnect v0.1.1-0.20261130041732-0b1d63c5595c
+go: downloading github.com/sagernet/sing-openvpn v0.1.1-0.20261125120933-494cce526aab
+go: downloading github.com/sagernet/sing-shadowsocks2 v0.2.2-0.20261130040933-46f0d2cda3d6
+go: downloading github.com/sagernet/sing-shadowtls v0.2.2-0.20261130041900-48a23e99c5db
+go: downloading github.com/dblohm7/wingoes v0.0.0-20240119213807-a09d6be7affa
+go: downloading github.com/sagernet/gvisor v0.0.0-20260727.0-sing-box-mod.1
+go: downloading github.com/sagernet/tailscale v1.102.1-sing-box-1.14-mod.5.0.20261019070639-79c1732442a9
+go: downloading github.com/cretz/bine v0.2.0
+go: downloading github.com/sagernet/wireguard-go v0.0.8-0.20261125120826-afd160a056dc
+go: downloading github.com/quic-go/qpack v0.6.0
+go: downloading github.com/caddyserver/zerossl v0.1.6
+go: downloading github.com/libdns/libdns v1.1.1
+go: downloading github.com/coder/websocket v1.8.15
+go: downloading github.com/jsimonetti/rtnetlink v1.4.2
+go: downloading github.com/mdlayher/netlink v1.11.2
+go: downloading github.com/anthropics/anthropic-sdk-go v1.26.0
+go: downloading github.com/keybase/go-keychain v0.0.1
+go: downloading github.com/openai/openai-go/v3 v3.26.0
+go: downloading gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c
+go: downloading github.com/florianl/go-nfqueue/v2 v2.1.0
+go: downloading github.com/lufia/plan9stats v0.0.0-20211012122336-39d0f177ccd0
+go: downloading github.com/tklauser/go-sysconf v0.4.0
+go: downloading github.com/andybalholm/brotli v1.2.8
+go: downloading github.com/klauspost/compress v1.20.5
+go: downloading github.com/ebitengine/purego v0.11.3
+go: downloading github.com/yusufpapurcu/wmi v1.2.4
+go: downloading github.com/google/btree v1.1.3
+go: downloading github.com/database64128/netx-go v0.1.1
+go: downloading github.com/klauspost/cpuid/v2 v2.4.2
+go: downloading github.com/zeebo/blake3 v0.2.4
+go: downloading go.uber.org/zap/exp v0.3.0
+go: downloading github.com/fsnotify/fsnotify v1.9.0
+go: downloading go.uber.org/multierr v1.11.0
+go: downloading go.uber.org/goleak v1.3.0
+go: downloading go.yaml.in/yaml/v3 v3.0.5
+go: downloading github.com/gorilla/securecookie v1.1.2
+go: downloading github.com/go-playground/validator/v10 v10.30.6
+go: downloading github.com/goccy/go-yaml v1.19.2
+go: downloading github.com/pelletier/go-toml/v2 v2.4.3
+go: downloading github.com/ugorji/go/codec v1.3.2
+go: downloading github.com/json-iterator/go v1.1.12
+go: downloading github.com/modern-go/reflect2 v1.0.2
+go: downloading github.com/bytedance/sonic v1.15.5
+go: downloading github.com/goccy/go-json v0.10.6
+go: downloading github.com/quic-go/go-ossfuzz-seeds v0.1.0
+go: downloading go.uber.org/mock v0.6.0
+go: downloading github.com/huin/goupnp v1.3.1
+go: downloading github.com/jackpal/go-nat-pmp v1.0.2
+go: downloading github.com/koron/go-ssdp v0.0.6
+go: downloading github.com/libp2p/go-netroute v0.2.2
+go: downloading github.com/babolivier/go-doh-client v0.0.0-20201028162107-a76cff4cb8b6
+go: downloading github.com/txthinking/socks5 v0.0.0-20251011041537-5c31f201a10e
+go: downloading github.com/stretchr/objx v0.5.2
+go: downloading github.com/mattn/go-colorable v0.1.15
+go: downloading github.com/d4l3k/messagediff v1.2.1
+go: downloading github.com/jinzhu/inflection v1.0.0
+go: downloading golang.org/x/text v0.44.0
+go: downloading github.com/u-root/uio v0.0.0-20240224005618-d2acac8f3701
+go: downloading github.com/ajg/form v1.5.1
+go: downloading google.golang.org/genproto/googleapis/rpc v0.0.0-20260807164820-c8921c73eeea
+go: downloading github.com/coreos/go-oidc/v3 v3.17.0
+go: downloading github.com/google/uuid v1.6.0
+go: downloading github.com/go-jose/go-jose/v4 v4.1.9
+go: downloading zombiezen.com/go/capnproto2 v2.18.2+incompatible
+go: downloading github.com/sagernet/cronet-go/lib/android_386 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/android_amd64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/android_arm v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/android_arm64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/darwin_amd64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/darwin_arm64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/ios_amd64_simulator v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/ios_arm64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/ios_arm64_simulator v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_386 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_386_musl v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_amd64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_amd64_musl v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_arm v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_arm64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_arm64_musl v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_arm_musl v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_loong64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_loong64_musl v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_mips64le v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_mipsle v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_mipsle_musl v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_riscv64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/linux_riscv64_musl v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/tvos_amd64_simulator v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/tvos_arm64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/tvos_arm64_simulator v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/windows_amd64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/sagernet/cronet-go/lib/windows_arm64 v0.0.0-20261126082848-2767273ce7ab
+go: downloading github.com/RyuaNerin/go-krypto v1.3.0
+go: downloading github.com/anchore/go-lzo v0.1.1
+go: downloading github.com/dgryski/go-camellia v0.0.0-20191119043421-69a8a13fb23d
+go: downloading github.com/google/certificate-transparency-go v1.3.3
+go: downloading github.com/pierrec/lz4/v4 v4.1.35
+go: downloading github.com/tjfoc/gmsm v1.4.1
+go: downloading github.com/pion/dtls/v3 v3.1.16
+go: downloading github.com/smallstep/pkcs7 v0.1.1
+go: downloading github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78
+go: downloading github.com/tc-hib/winres v0.2.1
+go: downloading github.com/creack/pty v1.1.24
+go: downloading github.com/pkg/sftp v1.13.13
+go: downloading github.com/sagernet/gliderssh v0.3.4-0.20261023092853-e0cad6d28647
+go: downloading github.com/tailscale/go-winio v0.0.0-20231025203758-c4f33415bf55
+go: downloading golang.org/x/time v0.15.0
+go: downloading github.com/gaissmai/bart v0.26.1
+go: downloading go4.org/mem v0.0.0-20240501181205-ae6ca9944745
+go: downloading golang.zx2c4.com/wireguard/windows v0.5.3
+go: downloading golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2
+go: downloading github.com/mdlayher/socket v0.6.1
+go: downloading github.com/cilium/ebpf v0.16.0
+go: downloading github.com/tidwall/gjson v1.20.7
+go: downloading github.com/axiomhq/hyperloglog v0.0.0-20240319100328-84253e514e02
+go: downloading github.com/go4org/hashtriemap v0.0.0-20251130024219-545ba229f689
+go: downloading github.com/kr/pretty v0.3.1
+go: downloading github.com/go-ole/go-ole v1.3.0
+go: downloading github.com/jsimonetti/rtnetlink/v2 v2.2.0
+go: downloading github.com/tklauser/numcpus v0.12.0
+go: downloading github.com/xyproto/randomstring v1.0.5
+go: downloading code.pfad.fr/check v1.1.0
+go: downloading github.com/letsencrypt/pebble/v2 v2.10.1
+go: downloading github.com/zeebo/assert v1.1.0
+go: downloading github.com/google/gofuzz v1.2.0
+go: downloading github.com/gabriel-vasile/mimetype v1.4.16
+go: downloading github.com/go-playground/universal-translator v0.18.2
+go: downloading github.com/leodido/go-urn v1.5.0
+go: downloading github.com/go-playground/assert/v2 v2.2.0
+go: downloading github.com/go-playground/locales v0.14.2
+go: downloading github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd
+go: downloading github.com/BurntSushi/toml v1.4.1-0.20240526193622-a339e1f7089c
+go: downloading github.com/klauspost/reedsolomon v1.14.1
+go: downloading github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
+go: downloading github.com/google/gopacket v1.1.19
+go: downloading github.com/patrickmn/go-cache v2.1.0+incompatible
+go: downloading github.com/txthinking/runnergroup v0.0.0-20250224021307-5864ffeb65ae
+go: downloading go.opentelemetry.io/otel v1.44.0
+go: downloading go.opentelemetry.io/otel/sdk/metric v1.44.0
+go: downloading go.opentelemetry.io/otel/sdk v1.44.0
+go: downloading github.com/golang/protobuf v1.5.4
+go: downloading golang.org/x/oauth2 v0.36.0
+go: downloading github.com/tinylib/msgp v1.6.3
+go: downloading github.com/kylelemons/godebug v1.1.0
+go: downloading github.com/RyuaNerin/testingutil v0.1.0
+go: downloading github.com/pion/logging v0.2.4
+go: downloading github.com/pion/transport/v5 v5.0.1
+go: downloading golang.org/x/image v0.41.0
+go: downloading github.com/kr/fs v0.1.0
+go: downloading github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646
+go: downloading github.com/anmitsu/go-shlex v0.0.0-20200514113438-38f4b401e2be
+go: downloading github.com/tailscale/web-client-prebuilt v0.0.0-20250124233751-d4cd19a26976
+go: downloading github.com/akutz/memconn v0.1.0
+go: downloading github.com/mitchellh/go-ps v1.0.0
+go: downloading github.com/tailscale/certstore v0.1.1-0.20260409135935-3638fb84b77d
+go: downloading github.com/fxamacker/cbor/v2 v2.9.6
+go: downloading github.com/hdevalence/ed25519consensus v0.2.0
+go: downloading github.com/tailscale/hujson v0.0.0-20260302212456-ecc657c15afd
+go: downloading github.com/tailscale/peercred v0.0.0-20250107143737-35a0c7bd7edc
+go: downloading github.com/golang/groupcache v0.0.0-20241129210726-2c02b8208cf8
+go: downloading github.com/safchain/ethtool v0.3.0
+go: downloading github.com/tidwall/sjson v1.2.11
+go: downloading github.com/tidwall/match v1.1.1
+go: downloading github.com/tidwall/pretty v1.3.1
+go: downloading github.com/dnaeon/go-vcr v1.2.0
+go: downloading github.com/dgryski/go-metro v0.0.0-20180109044635-280f6062b5bc
+go: downloading github.com/kr/text v0.2.0
+go: downloading github.com/rogpeppe/go-internal v1.14.1
+go: downloading github.com/letsencrypt/challtestsrv v1.4.2
+go: downloading github.com/bytedance/gopkg v0.1.4
+go: downloading github.com/cloudwego/base64x v0.1.7
+go: downloading golang.org/x/arch v0.29.0
+go: downloading go.opentelemetry.io/otel/metric v1.44.0
+go: downloading go.opentelemetry.io/otel/trace v1.44.0
+go: downloading github.com/philhofer/fwd v1.2.0
+go: downloading github.com/github/fakeca v0.1.0
+go: downloading software.sslmate.com/src/go-pkcs12 v0.4.0
+go: downloading github.com/x448/float16 v0.8.4
+go: downloading github.com/tailscale/netlink v1.1.1-0.20240822203006-4d49adab4de7
+go: downloading github.com/bytedance/sonic/loader v0.5.3
+go: downloading github.com/cespare/xxhash/v2 v2.3.0
+go: downloading github.com/go-logr/logr v1.4.3
+go: downloading github.com/go-logr/stdr v1.2.2
+go: downloading go.opentelemetry.io/auto/sdk v1.2.1
+go: downloading gonum.org/v1/gonum v0.17.0
+go: downloading github.com/coreos/go-iptables v0.7.1-0.20240112124308-65c67c9f46e6
+go: downloading github.com/google/nftables v0.2.1-0.20240414091927-5e242ec57806
+go: downloading github.com/alexbrainman/sspi v0.0.0-20231016080023-1a75b4708caa
+go: downloading github.com/zeebo/pcg v1.0.1
+go: downloading gopkg.in/yaml.v2 v2.2.8
+go: downloading github.com/twitchyliquid64/golang-asm v0.15.1
+go: downloading github.com/pires/go-proxyproto v0.11.0
+----- ok: go mod tidy (17s)
+===== frontend npm ci
+npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+
+added 304 packages in 8s
+----- ok: frontend npm ci (8s)
+===== frontend build
+
+> s-ui-frontend@1.6.10 build
+> vue-tsc --noEmit && vite build
+
+[36mvite v8.4.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 1313 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    1.00 kB │ gzip:   0.48 kB
+dist/assets/Vazirmatn-UI-NL-Regular.woff2         21.84 kB
+dist/assets/inter-latin-wght-normal.woff2         48.25 kB
+dist/assets/inter-latin-ext-wght-normal.woff2     85.06 kB
+dist/assets/materialdesignicons-webfont.woff2    403.21 kB
+dist/assets/materialdesignicons-webfont.woff     587.98 kB
+dist/assets/materialdesignicons-webfont.ttf    1,307.66 kB
+dist/assets/materialdesignicons-webfont.eot    1,307.88 kB
+dist/assets/d9a901b1e7edfcf4.css                 795.23 kB │ gzip: 112.98 kB
+dist/assets/d11d0a6500c0c3cf.js                2,189.65 kB │ gzip: 643.34 kB
+
+[32m✓ built in 4.97s[39m
+[33m[PLUGIN_TIMINGS] JavaScript callbacks ran for 4.5s of the 5.0s build (92%).
+
+  total  %build  calls  avg  max  callback
+      -       -     79    -    -  plugin vite:css · transform
+      -       -   5850    -    -  plugin vuetify:styles · resolveId
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[39m
+----- ok: frontend build (18s)
+===== frontend tests
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/f-ui/f-ui/src/frontend[39m
+
+ [32m✓[39m src/plugins/utils.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/types/factories.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/store/modules/data.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/types/clients.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/plugins/paddingScheme.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 273[2mms[22m[39m
+ [32m✓[39m src/plugins/panelRestart.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/components/model-contract.test.ts [2m([22m[2m59 tests[22m[2m)[22m[33m 2536[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m153 passed[39m[22m[90m (153)[39m
+[2m   Start at [22m 17:14:58
+[2m   Duration [22m 6.03s[2m (transform 35%, tests 31%, environment 19%, import 14%, setup 1%)[22m
+
+[2m    Isolate [22m [33m7 workers spawned[39m[2m · ~344ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~459ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+----- ok: frontend tests (7s)
+===== go vet
+----- ok: go vet (138s)
+===== go test
+?   	github.com/alireza0/s-ui	[no test files]
+ok  	github.com/alireza0/s-ui/api	0.452s
+?   	github.com/alireza0/s-ui/app	[no test files]
+ok  	github.com/alireza0/s-ui/cmd	0.141s
+ok  	github.com/alireza0/s-ui/cmd/migration	0.183s
+?   	github.com/alireza0/s-ui/config	[no test files]
+ok  	github.com/alireza0/s-ui/core	1.266s
+?   	github.com/alireza0/s-ui/core/manager	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/anytls	[no test files]
+ok  	github.com/alireza0/s-ui/core/protocol/dnstunnel	0.009s
+?   	github.com/alireza0/s-ui/core/protocol/hysteria	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/hysteria2	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/mieru	[no test files]
+ok  	github.com/alireza0/s-ui/core/protocol/mtproto	20.012s
+?   	github.com/alireza0/s-ui/core/protocol/shadowsocks	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/snell	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/sudoku	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/sudoku/transport	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/sudoku/transport/crypto	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/sudoku/transport/multiplex	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/sudoku/transport/obfs/httpmask	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/sudoku/transport/obfs/sudoku	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/trojan	[no test files]
+ok  	github.com/alireza0/s-ui/core/protocol/trusttunnel	0.015s
+?   	github.com/alireza0/s-ui/core/protocol/trusttunnel/tt	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/trusttunnel/tt/tturl	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/tuic	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/vless	[no test files]
+?   	github.com/alireza0/s-ui/core/protocol/vmess	[no test files]
+ok  	github.com/alireza0/s-ui/core/quicgrace	8.229s
+ok  	github.com/alireza0/s-ui/core/usersession	0.004s
+?   	github.com/alireza0/s-ui/cronjob	[no test files]
+ok  	github.com/alireza0/s-ui/database	0.327s
+ok  	github.com/alireza0/s-ui/database/model	0.001s
+?   	github.com/alireza0/s-ui/frontend/node_modules/flatted/golang/pkg/flatted	[no test files]
+ok  	github.com/alireza0/s-ui/logger	0.014s
+ok  	github.com/alireza0/s-ui/middleware	0.004s
+ok  	github.com/alireza0/s-ui/network	20.008s
+ok  	github.com/alireza0/s-ui/service	0.248s
+ok  	github.com/alireza0/s-ui/sub	0.103s
+ok  	github.com/alireza0/s-ui/util	0.286s
+?   	github.com/alireza0/s-ui/util/common	[no test files]
+?   	github.com/alireza0/s-ui/web	[no test files]
+----- ok: go test (42s)
+===== build amd64
+# command-line-arguments
+/usr/bin/ld: /tmp/go-link-598901963/000011.o: in function `unixDlOpen':
+/_/github.com/mattn/go-sqlite3@v1.14.53/sqlite3-binding.c:47701:(.text+0x720d): warning: Using 'dlopen' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking
+----- ok: build amd64 (122s)
+===== build arm64
+# command-line-arguments
+/usr/lib/gcc-cross/aarch64-linux-gnu/13/../../../../aarch64-linux-gnu/bin/ld: /tmp/go-link-1209143008/000011.o: in function `unixDlOpen':
+/_/github.com/mattn/go-sqlite3@v1.14.53/sqlite3-binding.c:47701:(.text+0x77b8): warning: Using 'dlopen' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking
+----- ok: build arm64 (127s)
+===== smoke test
+F-UI Panel	 1.6.10.5
+Sing-Box	 v1.14.7
+----- ok: smoke test (0s)
+29979f0e3ea4ba4518eebdc64393a9a287849aa05ccec25848d314c6735a3722  f-ui-linux-amd64.tar.gz
+e0d84f26b2ec0843d4ec22c014f8c2e2f38c5653e3ac85e8583ac3dad493e0c3  f-ui-linux-arm64.tar.gz
+
+===== result: SUCCESS
