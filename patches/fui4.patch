@@ -1,0 +1,66 @@
+--- a/config/version
++++ b/config/version
+@@ -1 +1 @@
+-1.6.10.4
+\ No newline at end of file
++1.6.10.5
+\ No newline at end of file
+--- a/sub/subHandler.go
++++ b/sub/subHandler.go
+@@ -48,7 +48,8 @@
+ 		result, headers, err = s.ClashService.GetClash(subId)
+ 	case format == "happ":
+ 		result, headers, err = s.SubService.getSubs(subId, happLinks)
+-	case !isFormat:
++	// F-UI: ?format=links asks for the plain links whatever the app
++	case !isFormat, format == "" || format == "links":
+ 		result, headers, err = s.SubService.GetSubs(subId)
+ 	}
+ 	if err == nil {
+--- a/sub/userAgent.go
++++ b/sub/userAgent.go
+@@ -5,8 +5,8 @@
+ // formatForUserAgent picks the subscription format a well-known client reads
+ // when the request names none. It matches only the product token, the part
+ // before the first "/" or space: Hiddify announces itself "HiddifyNext/2.5
+-// (android) like ClashMeta v2ray sing-box", and it reads the plain links best.
+-// An unknown client gets "", the plain links.
++// (android) like ClashMeta v2ray sing-box". An unknown client gets "", the
++// plain links.
+ func formatForUserAgent(userAgent string) string {
+ 	product := strings.ToLower(strings.TrimSpace(userAgent))
+ 	if i := strings.IndexAny(product, "/ "); i >= 0 {
+@@ -22,6 +22,11 @@
+ 	// The sing-box CLI and its own apps for Android, iOS, macOS and tvOS.
+ 	case product == "sing-box", product == "sfa", product == "sfi", product == "sfm", product == "sft":
+ 		return "json"
++	// F-UI: Hiddify and the apps built on it (AnodE) get the sing-box config
++	// too. Their engine reads it whole, while Sudoku has no link format, so the
++	// plain links would leave every Sudoku inbound out.
++	case strings.HasPrefix(product, "hiddify"):
++		return "json"
+ 	}
+ 	return ""
+ }
+--- a/sub/userAgent_test.go
++++ b/sub/userAgent_test.go
+@@ -30,7 +30,8 @@
+ 		"SFI/1.11.0 (iOS 18.1; sing-box 1.11.0)":                    "json",
+ 		"SFM/1.11.0 (macOS 15.1; sing-box 1.11.0)":                  "json",
+ 		"sing-box 1.14.4":                                           "json",
+-		"HiddifyNext/2.5.7 (android) like ClashMeta v2ray sing-box": "",
++		"HiddifyNext/2.5.7 (android) like ClashMeta v2ray sing-box": "json",
++		"HiddifyNext/6.0.1 (windows) like ClashMeta v2ray sing-box": "json",
+ 		"v2rayNG/1.9.30":                                            "",
+ 		"v2rayN/7.4.2":                                              "",
+ 		"Shadowrocket/2.2.53 CFNetwork/1568.200.51 Darwin/24.1.0":   "",
+@@ -100,7 +101,8 @@
+ 		{"clash", "clash-verge/v2.2.3", "", isClash},
+ 		{"mihomo", "mihomo/1.19.1", "", isClash},
+ 		{"sing-box", "SFA/1.11.0 (Android; sing-box 1.11.0)", "", isJSON},
+-		{"hiddify", "HiddifyNext/2.5.7 (android) like ClashMeta v2ray sing-box", "", isLinks},
++		{"hiddify", "HiddifyNext/2.5.7 (android) like ClashMeta v2ray sing-box", "", isJSON},
++		{"explicit links beat hiddify agent", "HiddifyNext/6.0.1 (ios) like ClashMeta v2ray sing-box", "?format=links", isLinks},
+ 		{"v2rayNG", "v2rayNG/1.9.30", "", isLinks},
+ 		{"explicit json beats clash agent", "clash-verge/v2.2.3", "?format=json", isJSON},
+ 		{"explicit clash beats sing-box agent", "SFA/1.11.0", "?format=clash", isClash},
