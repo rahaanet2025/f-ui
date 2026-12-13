@@ -1,8 +1,8 @@
 # Sources F-UI is assembled from (scripts/assemble.sh)
 SUI_REPO=https://github.com/alireza0/s-ui.git
-SUI_COMMIT=44a3f5934e96ff342d5a6cebdb86a618be2d5a6f
+SUI_COMMIT=6c0724a2115c018aba905899acd70ad0f6bf03ad
 FRONTEND_REPO=https://github.com/alireza0/s-ui-frontend.git
-FRONTEND_COMMIT=9ea19cdf28bfffc5665536cee7b117d9687c9c7e
+FRONTEND_COMMIT=285911073d798d60e22b7c399b61002844db7b3e
 HSB_REPO=https://github.com/hiddify/hiddify-sing-box.git
 HSB_COMMIT=5b036076048b07112ed03c681ef3a65e6fceb281
 # TrustTunnel: Hiddify's branch of sing-trusttunnel, the code the Hiddify app runs
